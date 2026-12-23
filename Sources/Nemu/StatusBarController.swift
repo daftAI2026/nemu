@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 AppKit、SwiftUI、Observation、Symbols 与同模块的 NemuViewModel、NemuPopoverView。
- * [OUTPUT]: 对外提供 @MainActor 的 StatusBarController，实现左键零延迟切换（配 SF Symbols eye ↔ eye.slash Magic Replace 原生动画）与右键设置弹窗。
+ * [OUTPUT]: 对外提供 @MainActor 的 StatusBarController，实现左键零延迟切换（配 SF Symbols eye ↔ eye.half.closed Magic Replace 原生动画）与右键居中对齐设置弹窗。
  * [POS]: Nemu 的菜单栏状态项控制器；原生响应左右键，零后台轮询、按状态变化驱动 SF Symbols 过渡动画。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -86,7 +86,7 @@ final class StatusBarController: NSObject {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 响应式同步 SF Symbols（eye ↔ eye.slash 原生 Magic Replace 动画）
+    // MARK: 响应式同步 SF Symbols（eye ↔ eye.half.closed 原生 Magic Replace 动画）
     // ------------------------------------------------------------------------
 
     private func observeViewModel() {
@@ -131,9 +131,11 @@ final class StatusBarController: NSObject {
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
-        popover.contentViewController = NSHostingController(
+        let hostingController = NSHostingController(
             rootView: NemuPopoverView(viewModel: viewModel)
         )
+        hostingController.sizingOptions = .preferredContentSize
+        popover.contentViewController = hostingController
         return popover
     }
 
@@ -147,6 +149,15 @@ final class StatusBarController: NSObject {
 
     private func showPopover(relativeTo button: NSStatusBarButton) {
         viewModel.refresh()
+        // 关键修复：必须在 show() 前完成 SwiftUI 布局并写入精确 contentSize，
+        // 否则 NSPopover 会按旧尺寸计算箭头位置，展开后导致顶部箭头相对窗口偏右。
+        if let hosting = popover.contentViewController {
+            hosting.view.layoutSubtreeIfNeeded()
+            let fitted = hosting.view.fittingSize
+            if fitted.width > 0, fitted.height > 0 {
+                popover.contentSize = fitted
+            }
+        }
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()

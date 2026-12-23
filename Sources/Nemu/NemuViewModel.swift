@@ -49,7 +49,7 @@ final class NemuViewModel {
     // ------------------------------------------------------------------------
 
     var menuBarSymbolName: String {
-        state.isHoverModeEnabled ? "eye.slash" : "eye"
+        state.isHoverModeEnabled ? "eye.half.closed" : "eye"
     }
 
     var isMenuBarIconDimmed: Bool {

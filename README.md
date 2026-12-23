@@ -28,7 +28,7 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 
 **Nemu** wraps this preference in a minimal, zero-dependency, pure SwiftUI `MenuBarExtra` app:
 
-- **One-click menu bar toggle**: **Left-click** the menu bar icon to toggle hover-hide instantaneously with Apple's native **SF Symbols** `eye` ↔ `eye.slash` Magic Replace animation (zero `MenuBarAgent` restart flicker); **right-click** (or `⌥`-click) to open settings.
+- **One-click menu bar toggle**: **Left-click** the menu bar icon to toggle hover-hide instantaneously with Apple's native **SF Symbols** `eye` ↔ `eye.half.closed` Magic Replace animation (zero `MenuBarAgent` restart flicker); **right-click** (or `⌥`-click) to open settings.
 - **Zero background overhead**: No polling, no timers, no Dock icon (`LSUIElement = true`). Reads state only when you interact or press your hotkey.
 - **Customizable global hotkey (zero extra permissions)**: Defaults to a low-collision 3-modifier chord (`⌃⌥⌘M`), customizable via a native macOS shortcut field with built-in clear button. Uses Carbon `RegisterEventHotKey` so it requires **no Accessibility or Input Monitoring permission**, burns **0% idle CPU**, blocks reserved system keys, and detects OS-level shortcut conflicts immediately.
 - **Exact TCC diagnostics**: Distinguishes missing **Full Disk Access** from an unset default key by probing `~/Library/Group Containers/com.apple.MenuBar`, with one-click shortcuts to System Settings and Finder.
