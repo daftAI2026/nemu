@@ -1,8 +1,8 @@
 {
   "fill": {
     "linear-gradient": [
-      "srgb:0.15686,0.19216,0.34510,1.00000",
-      "srgb:0.06275,0.07843,0.14902,1.00000"
+      "srgb:0.14510,0.14510,0.15686,1.00000",
+      "srgb:0.06667,0.06667,0.07451,1.00000"
     ],
     "orientation": {
       "start": {
@@ -20,50 +20,25 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "eye-closed-bold.svg",
-          "name": "Eye Closed Mark",
+          "image-name": "moon.svg",
+          "name": "Crescent Moon",
           "position": {
-            "scale": 0.68,
+            "scale": 0.56,
             "translation-in-points": [
-              0,
-              0
+              -2,
+              4
             ]
           }
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.6
+        "opacity": 0.5
       },
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.35
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "nemu-backdrop.svg",
-          "name": "Nemu Backdrop",
-          "position": {
-            "scale": 0.68,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.3
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.65
+        "value": 0.28
       }
     }
   ],

@@ -28,11 +28,14 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 
 **Nemu** wraps this preference in a minimal, zero-dependency, pure SwiftUI `MenuBarExtra` app:
 
-- **Zero background overhead**: No polling, no timers, no Dock icon (`LSUIElement = true`). Reads state only when you open the popover or press your hotkey.
-- **Customizable global hotkey (zero extra permissions)**: Defaults to a low-collision 3-modifier chord (`⌃⌥⌘M`), customizable inline in the popover. Uses Carbon `RegisterEventHotKey` so it requires **no Accessibility or Input Monitoring permission**, burns **0% idle CPU**, blocks reserved system keys, and detects OS-level shortcut conflicts immediately.
+- **One-click menu bar toggle**: **Left-click** the crescent moon icon to toggle hover-hide immediately; **right-click** (or `⌥`-click) to open settings.
+- **Zero background overhead**: No polling, no timers, no Dock icon (`LSUIElement = true`). Reads state only when you interact or press your hotkey.
+- **Customizable global hotkey (zero extra permissions)**: Defaults to a low-collision 3-modifier chord (`⌃⌥⌘M`), customizable via a native macOS shortcut field with built-in clear button. Uses Carbon `RegisterEventHotKey` so it requires **no Accessibility or Input Monitoring permission**, burns **0% idle CPU**, blocks reserved system keys, and detects OS-level shortcut conflicts immediately.
 - **Exact TCC diagnostics**: Distinguishes missing **Full Disk Access** from an unset default key by probing `~/Library/Group Containers/com.apple.MenuBar`, with one-click shortcuts to System Settings and Finder.
-- **Instant reload**: Optionally restarts `MenuBarAgent` (`launchd` `KeepAlive = true` respawns it immediately) so changes take effect right away.
-- **Native macOS 27 craft**: Multi-layer Apple **Icon Composer** (`.icon`) Liquid Glass app icon and Retina menu bar glyphs built from [Phosphor Icons](https://phosphoricons.com/) (`eye-closed` / `eye`, MIT License).
+- **Instant reload**: Automatically restarts `MenuBarAgent` (`launchd` `KeepAlive = true` respawns it immediately) so changes take effect right away.
+- **Native macOS 27 craft**: Apple **Icon Composer** (`.icon`) Liquid Glass crescent moon icon and Retina menu bar glyphs built from [Phosphor Icons](https://phosphoricons.com/) (`moon-fill` / `moon`, MIT License).
+
+> Note: Apple's `MenuBarShowMenuItemsOnHover` controls the **left-side application menu items** (File, Edit, View, …) just like iPadOS; right-side Control Center, Clock, and status items remain visible.
 
 ## Permissions & Unsigned Builds
 
@@ -61,5 +64,5 @@ open /Applications/Nemu.app
 
 ## Credits
 
-- Icons from [Phosphor Icons](https://phosphoricons.com/) (`eye-closed-bold`, `eye-bold`, `eye-closed-duotone`), licensed under MIT.
+- Icons from [Phosphor Icons](https://phosphoricons.com/) (`moon-fill`, `moon`), licensed under MIT.
 - App icon layered in Apple **Icon Composer** (`Assets/AppIcon.icon`).

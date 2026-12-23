@@ -62,7 +62,7 @@ final class NemuViewModel {
     // ------------------------------------------------------------------------
 
     var menuBarGlyph: PhosphorGlyph {
-        state.isHoverModeEnabled ? .eyeClosedBold : .eyeBold
+        state.isHoverModeEnabled ? .moonFill : .moonRegular
     }
 
     var isMenuBarIconDimmed: Bool {
@@ -252,16 +252,6 @@ final class NemuViewModel {
 
     func revealAppInFinder() {
         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
-    }
-
-    func copyTerminalCommand(enable: Bool) {
-        let command = enable
-            ? MenuBarHoverPreference.enableTerminalCommand
-            : MenuBarHoverPreference.restoreTerminalCommand
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(command, forType: .string)
-        notice = enable ? "已复制开启命令" : "已复制恢复默认命令"
     }
 
     func quit() {

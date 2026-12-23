@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 SwiftUI、AppKit、NemuCore 的 HotKeyShortcut 与 NemuStyle 视觉 token。
- * [OUTPUT]: 对外提供 ShortcutRecorderButton 纯 SwiftUI 内联快捷键录制控件。
- * [POS]: Nemu 弹窗中的自定义快捷键录入器；仅在录制态临时挂载本地按键监听，结束即卸载，空闲零开销。
+ * [INPUT]: 依赖 SwiftUI、AppKit 与 NemuCore 的 HotKeyShortcut。
+ * [OUTPUT]: 对外提供 ShortcutRecorderButton（封装 macOS 原生 NSTextField roundedBezel 输入框 + 原生 xmark.circle.fill 清除按钮）。
+ * [POS]: Nemu 的原生快捷键录制输入框，通过 AppKit 响应链直接接收键盘事件并展示原生焦点环，零事件监听器常驻。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
@@ -9,129 +9,176 @@ import NemuCore
 import SwiftUI
 
 // ============================================================================
-// MARK: - 内联快捷键录制控件
+// MARK: - SwiftUI 桥接：原生快捷键输入框
 // ============================================================================
 
-struct ShortcutRecorderButton: View {
+struct ShortcutRecorderButton: NSViewRepresentable {
     let shortcut: HotKeyShortcut?
     let hasConflict: Bool
     let onRecordingChanged: (Bool) -> Void
     let onShortcutCaptured: (HotKeyShortcut) -> Void
     let onClear: () -> Void
 
-    @State private var isRecording = false
-    @State private var monitor: Any?
+    func makeNSView(context: Context) -> NativeShortcutFieldView {
+        let view = NativeShortcutFieldView()
+        view.onRecordingChanged = onRecordingChanged
+        view.onShortcutCaptured = onShortcutCaptured
+        view.onClear = onClear
+        view.update(shortcut: shortcut, hasConflict: hasConflict)
+        return view
+    }
 
-    var body: some View {
-        HStack(spacing: NemuStyle.Space.sm) {
-            Button {
-                if isRecording {
-                    stopRecording()
-                } else {
-                    startRecording()
-                }
-            } label: {
-                Text(buttonLabel)
-                    .font(NemuStyle.keycap)
-                    .foregroundStyle(labelColor)
-                    .padding(.horizontal, NemuStyle.Space.md)
-                    .frame(height: NemuStyle.Space.xxl)
-                    .background(backgroundFill, in: RoundedRectangle(cornerRadius: NemuStyle.Radius.small, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: NemuStyle.Radius.small, style: .continuous)
-                            .strokeBorder(borderColor, lineWidth: NemuStyle.hairlineWidth)
-                    )
-            }
-            .buttonStyle(.plain)
-            .animation(NemuStyle.transition, value: isRecording)
+    func updateNSView(_ nsView: NativeShortcutFieldView, context: Context) {
+        nsView.onRecordingChanged = onRecordingChanged
+        nsView.onShortcutCaptured = onShortcutCaptured
+        nsView.onClear = onClear
+        nsView.update(shortcut: shortcut, hasConflict: hasConflict)
+    }
 
-            if shortcut != nil && !isRecording {
-                Button {
-                    onClear()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(NemuStyle.smallMedium)
-                        .foregroundStyle(NemuStyle.Colors.tertiaryLabel)
-                        .frame(width: NemuStyle.Space.xl, height: NemuStyle.Space.xxl)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help("清除快捷键")
-            }
-        }
-        .onDisappear {
-            stopRecording()
-        }
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NativeShortcutFieldView, context: Context) -> CGSize? {
+        CGSize(width: 112, height: 22)
+    }
+}
+
+// ============================================================================
+// MARK: - 原生 AppKit 输入框（NSTextField roundedBezel + 内置清除按钮）
+// ============================================================================
+
+@MainActor
+final class NativeShortcutFieldView: NSView {
+    var onRecordingChanged: ((Bool) -> Void)?
+    var onShortcutCaptured: ((HotKeyShortcut) -> Void)?
+    var onClear: (() -> Void)?
+
+    private let textField = RecorderTextField()
+    private let clearButton = NSButton()
+    private var currentShortcut: HotKeyShortcut?
+    private var hasConflict = false
+    private var isRecording = false
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setupControls()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: 112, height: 22)
+    }
+
+    func update(shortcut: HotKeyShortcut?, hasConflict: Bool) {
+        self.currentShortcut = shortcut
+        self.hasConflict = hasConflict
+        syncAppearance()
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 语义配色映射
+    // MARK: 原生控件装配
     // ------------------------------------------------------------------------
 
-    private var buttonLabel: String {
-        if isRecording { return "请按快捷键" }
-        return shortcut?.displayString ?? "未设置"
-    }
+    private func setupControls() {
+        textField.bezelStyle = .roundedBezel
+        textField.isBezeled = true
+        textField.isEditable = false
+        textField.isSelectable = false
+        textField.drawsBackground = true
+        textField.focusRingType = .default
+        textField.alignment = .center
+        textField.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .medium)
+        textField.placeholderString = "未设置"
+        textField.translatesAutoresizingMaskIntoConstraints = false
 
-    private var labelColor: Color {
-        if isRecording { return NemuStyle.Colors.accent }
-        if hasConflict { return NemuStyle.Colors.warning }
-        return shortcut == nil ? NemuStyle.Colors.tertiaryLabel : NemuStyle.Colors.label
-    }
-
-    private var backgroundFill: Color {
-        if isRecording { return NemuStyle.Colors.accentFill }
-        if hasConflict { return NemuStyle.Colors.warningFill }
-        return NemuStyle.Colors.subtleFill
-    }
-
-    private var borderColor: Color {
-        if isRecording { return NemuStyle.Colors.accent }
-        if hasConflict { return NemuStyle.Colors.warning }
-        return NemuStyle.Colors.separator
-    }
-
-    // ------------------------------------------------------------------------
-    // MARK: 临时本地按键监听（退出录制立刻释放）
-    // ------------------------------------------------------------------------
-
-    private func startRecording() {
-        guard !isRecording else { return }
-        isRecording = true
-        onRecordingChanged(true)
-
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            // Esc 取消录制
-            if event.keyCode == 53 {
-                stopRecording()
-                return nil
-            }
-
-            // 单独按 Delete / Backspace 清除快捷键
-            let cleanFlags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-            let modifiers = Self.convertModifiers(cleanFlags)
-            if (event.keyCode == 51 || event.keyCode == 117), modifiers.isEmpty {
-                stopRecording()
-                onClear()
-                return nil
-            }
-
-            let captured = HotKeyShortcut(keyCode: UInt32(event.keyCode), modifiers: modifiers)
-            stopRecording()
-            onShortcutCaptured(captured)
-            return nil
+        textField.onFocusChanged = { [weak self] focused in
+            guard let self else { return }
+            self.isRecording = focused
+            self.onRecordingChanged?(focused)
+            self.syncAppearance()
         }
+
+        textField.onKeyEvent = { [weak self] event in
+            self?.handleKeyDown(event) ?? false
+        }
+
+        clearButton.bezelStyle = .inline
+        clearButton.isBordered = false
+        clearButton.image = NSImage(
+            systemSymbolName: "xmark.circle.fill",
+            accessibilityDescription: "清除快捷键"
+        )
+        clearButton.symbolConfiguration = .init(pointSize: 12, weight: .regular)
+        clearButton.contentTintColor = .tertiaryLabelColor
+        clearButton.target = self
+        clearButton.action = #selector(handleClearClicked)
+        clearButton.toolTip = "清除快捷键"
+        clearButton.translatesAutoresizingMaskIntoConstraints = false
+
+        addSubview(textField)
+        addSubview(clearButton)
+
+        NSLayoutConstraint.activate([
+            textField.leadingAnchor.constraint(equalTo: leadingAnchor),
+            textField.trailingAnchor.constraint(equalTo: trailingAnchor),
+            textField.topAnchor.constraint(equalTo: topAnchor),
+            textField.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            clearButton.trailingAnchor.constraint(equalTo: textField.trailingAnchor, constant: -4),
+            clearButton.centerYAnchor.constraint(equalTo: textField.centerYAnchor),
+            clearButton.widthAnchor.constraint(equalToConstant: 16),
+            clearButton.heightAnchor.constraint(equalToConstant: 16),
+        ])
     }
 
-    private func stopRecording() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-            self.monitor = nil
-        }
+    private func syncAppearance() {
         if isRecording {
-            isRecording = false
-            onRecordingChanged(false)
+            textField.stringValue = ""
+            textField.placeholderString = "请按快捷键"
+            textField.textColor = .controlAccentColor
+            clearButton.isHidden = true
+            return
         }
+
+        textField.placeholderString = "未设置"
+        if let shortcut = currentShortcut {
+            textField.stringValue = shortcut.displayString
+            textField.textColor = hasConflict ? .systemOrange : .labelColor
+            clearButton.isHidden = false
+        } else {
+            textField.stringValue = ""
+            textField.textColor = .labelColor
+            clearButton.isHidden = true
+        }
+    }
+
+    @objc private func handleClearClicked() {
+        window?.makeFirstResponder(nil)
+        onClear?()
+    }
+
+    private func handleKeyDown(_ event: NSEvent) -> Bool {
+        // Esc 取消录制
+        if event.keyCode == 53 {
+            window?.makeFirstResponder(nil)
+            return true
+        }
+
+        let cleanFlags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let modifiers = Self.convertModifiers(cleanFlags)
+
+        // 单独 Delete / Backspace 清除快捷键
+        if (event.keyCode == 51 || event.keyCode == 117), modifiers.isEmpty {
+            window?.makeFirstResponder(nil)
+            onClear?()
+            return true
+        }
+
+        let captured = HotKeyShortcut(keyCode: UInt32(event.keyCode), modifiers: modifiers)
+        window?.makeFirstResponder(nil)
+        onShortcutCaptured?(captured)
+        return true
     }
 
     private static func convertModifiers(_ flags: NSEvent.ModifierFlags) -> HotKeyModifiers {
@@ -141,5 +188,58 @@ struct ShortcutRecorderButton: View {
         if flags.contains(.shift) { result.insert(.shift) }
         if flags.contains(.command) { result.insert(.command) }
         return result
+    }
+}
+
+// ============================================================================
+// MARK: - 可获焦录键的原生 NSTextField 子类
+// ============================================================================
+
+@MainActor
+private final class RecorderTextField: NSTextField {
+    var onFocusChanged: ((Bool) -> Void)?
+    var onKeyEvent: ((NSEvent) -> Bool)?
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        if window?.firstResponder === self {
+            window?.makeFirstResponder(nil)
+        } else {
+            window?.makeFirstResponder(self)
+        }
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted {
+            onFocusChanged?(true)
+        }
+        return accepted
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned {
+            onFocusChanged?(false)
+        }
+        return resigned
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if onKeyEvent?(event) == true {
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard window?.firstResponder === self else {
+            return super.performKeyEquivalent(with: event)
+        }
+        if onKeyEvent?(event) == true {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
     }
 }

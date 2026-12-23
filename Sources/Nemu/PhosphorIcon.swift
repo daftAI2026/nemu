@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 SwiftUI 与 AppKit，内嵌 Phosphor Icons（MIT 协议）官方 eye-closed-bold 与 eye-bold 矢量路径。
+ * [INPUT]: 依赖 SwiftUI 与 AppKit，内嵌 Phosphor Icons（MIT 协议）官方 moon-fill 与 moon-regular 矢量路径。
  * [OUTPUT]: 对外提供 PhosphorGlyph、PhosphorShape 与 PhosphorMenuBarImage 模板图标渲染器。
- * [POS]: Nemu 的纯矢量图标层，确保菜单栏图标与 Icon Composer 应用图标共享同一 Phosphor 视觉语言。
+ * [POS]: Nemu 的纯矢量图标层，确保菜单栏图标与 Icon Composer 新月应用图标共享同一 Phosphor 视觉语言。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
@@ -12,25 +12,27 @@ import SwiftUI
 // ============================================================================
 
 enum PhosphorGlyph {
-    case eyeClosedBold
-    case eyeBold
+    /// 悬停隐藏已开启：实心新月（眠）
+    case moonFill
+    /// 默认常驻显示：线框新月（醒）
+    case moonRegular
 
     /// 来自 phosphor-icons/core 官方仓库的原始 SVG path d 字符串
     var svgPathData: String {
         switch self {
-        case .eyeClosedBold:
-            return "M234.42,162A12,12,0,1,1,213.58,174l-16.86-29.5a127.19,127.19,0,0,1-30.17,13.86L171.84,190a12,12,0,0,1-9.87,13.8,11.22,11.22,0,0,1-2,.17,12,12,0,0,1-11.82-10L143,163.17a136.5,136.5,0,0,1-30.06,0L107.84,194A12,12,0,0,1,96,204a11.22,11.22,0,0,1-2-.17A12,12,0,0,1,84.16,190l5.29-31.72a127.19,127.19,0,0,1-30.17-13.86L42.42,174A12,12,0,1,1,21.58,162L40,129.85a159.73,159.73,0,0,1-17.31-18.31A12,12,0,0,1,41.34,96.46C57.38,116.32,85.44,140,128,140s70.62-23.68,86.66-43.54a12,12,0,0,1,18.67,15.08A159.73,159.73,0,0,1,216,129.85Z"
-        case .eyeBold:
-            return "M251,123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63,57.67,164,44,128,44S59.37,57.67,33.51,83.52C14.16,102.87,5.4,122.32,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212s68.63-13.66,94.48-39.51c19.36-19.35,28.12-38.79,28.49-39.61A12.08,12.08,0,0,0,251,123.13Zm-46.06,33C183.47,177.27,157.59,188,128,188s-55.47-10.73-76.91-31.88A130.36,130.36,0,0,1,29.52,128,130.45,130.45,0,0,1,51.09,99.89C72.54,78.73,98.41,68,128,68s55.46,10.73,76.91,31.89A130.36,130.36,0,0,1,226.48,128,130.45,130.45,0,0,1,204.91,156.12ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"
+        case .moonFill:
+            return "M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"
+        case .moonRegular:
+            return "M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"
         }
     }
 
     var cgPath: CGPath {
         switch self {
-        case .eyeClosedBold:
-            return Self.eyeClosedBoldPath.raw
-        case .eyeBold:
-            return Self.eyeBoldPath.raw
+        case .moonFill:
+            return Self.moonFillPath.raw
+        case .moonRegular:
+            return Self.moonRegularPath.raw
         }
     }
 
@@ -39,11 +41,11 @@ enum PhosphorGlyph {
         let raw: CGPath
     }
 
-    private static let eyeClosedBoldPath = ImmutableCGPath(
-        raw: SVGPathParser.parse(PhosphorGlyph.eyeClosedBold.svgPathData)
+    private static let moonFillPath = ImmutableCGPath(
+        raw: SVGPathParser.parse(PhosphorGlyph.moonFill.svgPathData)
     )
-    private static let eyeBoldPath = ImmutableCGPath(
-        raw: SVGPathParser.parse(PhosphorGlyph.eyeBold.svgPathData)
+    private static let moonRegularPath = ImmutableCGPath(
+        raw: SVGPathParser.parse(PhosphorGlyph.moonRegular.svgPathData)
     )
 }
 
@@ -68,18 +70,18 @@ struct PhosphorShape: Shape {
 
 @MainActor
 enum PhosphorMenuBarImage {
-    private static let eyeClosedActive = renderTemplateImage(for: .eyeClosedBold, dimmed: false)
-    private static let eyeOpenDefault = renderTemplateImage(for: .eyeBold, dimmed: false)
-    private static let eyeClosedDimmed = renderTemplateImage(for: .eyeClosedBold, dimmed: true)
+    private static let moonFillActive = renderTemplateImage(for: .moonFill, dimmed: false)
+    private static let moonRegularDefault = renderTemplateImage(for: .moonRegular, dimmed: false)
+    private static let moonRegularDimmed = renderTemplateImage(for: .moonRegular, dimmed: true)
 
-    /// 返回缓存的 Retina 模板图标（18×18pt），避免 SwiftUI 重绘时重复分配
+    /// 返回缓存的 Retina 模板图标（18×18pt），避免重绘时重复分配
     static func image(for glyph: PhosphorGlyph, dimmed: Bool = false) -> NSImage {
-        if dimmed { return eyeClosedDimmed }
+        if dimmed { return moonRegularDimmed }
         switch glyph {
-        case .eyeClosedBold:
-            return eyeClosedActive
-        case .eyeBold:
-            return eyeOpenDefault
+        case .moonFill:
+            return moonFillActive
+        case .moonRegular:
+            return moonRegularDefault
         }
     }
 
@@ -87,7 +89,7 @@ enum PhosphorMenuBarImage {
         let size = NSSize(width: 18, height: 18)
         let image = NSImage(size: size, flipped: true) { bounds in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            let inset: CGFloat = 1.0
+            let inset: CGFloat = 1.5
             let drawRect = bounds.insetBy(dx: inset, dy: inset)
             let scale = min(drawRect.width, drawRect.height) / 256.0
             let dx = drawRect.midX - 128.0 * scale
@@ -97,7 +99,7 @@ enum PhosphorMenuBarImage {
             ctx.translateBy(x: dx, y: dy)
             ctx.scaleBy(x: scale, y: scale)
             ctx.addPath(glyph.cgPath)
-            ctx.setFillColor(NSColor.black.withAlphaComponent(dimmed ? 0.55 : 1.0).cgColor)
+            ctx.setFillColor(NSColor.black.withAlphaComponent(dimmed ? 0.48 : 1.0).cgColor)
             ctx.fillPath(using: .evenOdd)
             ctx.restoreGState()
             return true
@@ -130,7 +132,6 @@ private enum SVGPathParser {
                 current = target
                 subpathStart = target
                 lastControl = target
-                // SVG 规范：M 后续坐标隐式视为 L
                 lastCommand = isRelative ? "l" : "L"
 
             case "L":

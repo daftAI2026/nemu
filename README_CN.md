@@ -28,11 +28,14 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 
 **Nemu** 用零第三方依赖的纯 SwiftUI `MenuBarExtra` 把它封装成一个轻量小工具：
 
-- **零后台消耗**：无定时器、无轮询、无 Dock 图标（`LSUIElement = true`），仅在打开弹窗或触发热键时按需工作。
-- **可自定义全局快捷键（零额外权限 + 防冲突）**：默认采用低冲突三修饰组合 **`⌃⌥⌘M`**，点击弹窗按键框即可随时录制自定义组合或一键关闭。底层走内核级 Carbon `RegisterEventHotKey`，**无需辅助功能/输入监控权限**、空闲 0% CPU，内置系统保留键拦截并在系统级占用时实时提示。
+- **左键即切、右键设参**：**左键点击**菜单栏新月图标立即切换开关（实心月 = 已开启，线框月 = 已关闭）；**右键点击**（或 `⌥`+左键）展开原生设置弹窗。
+- **零后台消耗**：无定时器、无轮询、无 Dock 图标（`LSUIElement = true`），仅在交互或触发热键时按需工作。
+- **原生快捷键输入框（零额外权限 + 防冲突）**：默认低冲突三修饰组合 **`⌃⌥⌘M`**，采用原生 AppKit 输入框与内置清除按钮自定义。底层走内核级 Carbon `RegisterEventHotKey`，**无需辅助功能/输入监控权限**、空闲 0% CPU，内置系统保留键拦截并在系统级占用时实时提示。
 - **精准权限诊断**：通过探测 `~/Library/Group Containers/com.apple.MenuBar` 可读性，准确区分「未授予完全磁盘访问权限」与「默认未设置」，一键跳转系统设置并在访达定位 App。
-- **即时生效**：支持切换时自动重启 `MenuBarAgent`（由 `launchd` `KeepAlive = true` 立即拉起），无需注销重登。
-- **原生视觉**：应用图标基于 [Phosphor Icons](https://phosphoricons.com/)（`eye-closed` / `eye`，MIT 协议），并使用 Apple **Icon Composer**（`Assets/AppIcon.icon`）构建 macOS 27 液态玻璃多图层图标。
+- **即时生效**：切换时自动重启 `MenuBarAgent`（由 `launchd` `KeepAlive = true` 立即拉起），无需注销重登。
+- **原生视觉**：应用图标基于 [Phosphor Icons](https://phosphoricons.com/)（`moon-fill` / `moon`，MIT 协议），使用 Apple **Icon Composer**（`Assets/AppIcon.icon`）构建 macOS 27 液态玻璃新月图标。
+
+> 说明：Apple 的 `MenuBarShowMenuItemsOnHover` 与 iPadOS 保持一致，控制的是**左侧应用菜单项**（文件、编辑、显示等）；右侧时钟、控制中心与状态图标保持常驻。
 
 ## 权限与未公证安装说明
 

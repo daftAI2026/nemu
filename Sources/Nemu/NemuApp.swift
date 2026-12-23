@@ -1,31 +1,36 @@
 /**
- * [INPUT]: 依赖 SwiftUI 与同模块的 NemuViewModel、NemuPopoverView、PhosphorIcon。
- * [OUTPUT]: 定义 @main 入口 NemuApp，以纯 SwiftUI MenuBarExtra 驻留系统菜单栏。
- * [POS]: Nemu 应用唯一入口，无主窗口、无 Dock 图标，仅响应菜单栏点击展开弹窗。
+ * [INPUT]: 依赖 SwiftUI、AppKit 与同模块的 NemuViewModel、StatusBarController。
+ * [OUTPUT]: 定义 @main 入口 NemuApp 及 NemuAppDelegate，驱动左键即切、右键设参的菜单栏常驻体验。
+ * [POS]: Nemu 应用唯一入口，无主窗口、无 Dock 图标，所有设置界面均由纯 SwiftUI 渲染。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
+import AppKit
 import SwiftUI
 
 // ============================================================================
-// MARK: - 纯 SwiftUI 菜单栏应用入口
+// MARK: - 应用入口与生命周期装配
 // ============================================================================
 
 @main
 struct NemuApp: App {
-    @State private var viewModel = NemuViewModel()
+    @NSApplicationDelegateAdaptor(NemuAppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            NemuPopoverView(viewModel: viewModel)
-        } label: {
-            Image(
-                nsImage: PhosphorMenuBarImage.image(
-                    for: viewModel.menuBarGlyph,
-                    dimmed: viewModel.isMenuBarIconDimmed
-                )
-            )
-            .accessibilityLabel("Nemu")
+        Settings {
+            EmptyView()
         }
-        .menuBarExtraStyle(.window)
+    }
+}
+
+@MainActor
+final class NemuAppDelegate: NSObject, NSApplicationDelegate {
+    private var viewModel: NemuViewModel?
+    private var statusBarController: StatusBarController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+        let vm = NemuViewModel()
+        viewModel = vm
+        statusBarController = StatusBarController(viewModel: vm)
     }
 }

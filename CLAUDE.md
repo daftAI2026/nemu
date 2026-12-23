@@ -4,7 +4,7 @@ Swift 6.0 + SwiftUI + AppKit + Carbon.HIToolbox + ServiceManagement + Apple Icon
 
 <directory>
 Sources/NemuCore/ - 无头领域核心，负责探测受保护容器权限、读写 com.apple.MenuBar 偏好与快捷键模型校验 (3 文件)
-Sources/Nemu/ - 纯 SwiftUI MenuBarExtra 菜单栏应用、语义视觉 token、零权限 Carbon 全局热键与 Phosphor 矢量模板图标 (7 源码 + Info.plist)
+Sources/Nemu/ - SwiftUI 菜单栏应用、左键即切右键设参状态控制器、Hoopoe 同源 OKLCH token、原生快捷键输入框与 Phosphor 新月矢量图标 (8 源码 + Info.plist)
 Tests/NemuCoreTests/ - 基于 Swift Testing 的纯单元测试，覆盖偏好服务与快捷键冲突/编码契约，零宿主机副作用 (2 文件)
 Assets/ - Apple Icon Composer 液态玻璃图标包 AppIcon.icon 与渲染预览 (AppIcon.icon/)
 scripts/ - 原生 .app 打包、actool 图标编译与代码签名脚本 (1 脚本)
