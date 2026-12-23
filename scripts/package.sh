@@ -1,7 +1,7 @@
 #!/bin/zsh
-# [INPUT]: 依赖 SwiftPM、xcrun actool、codesign、Assets/AppIcon.icon 与 Sources/Veil/Resources/Info.plist。
-# [OUTPUT]: 生成已签名、含 macOS 27 Liquid Glass 图标（Assets.car + AppIcon.icns）的 dist/Veil.app，可选安装到 /Applications。
-# [POS]: Veil 唯一原生应用打包脚本；优先使用本机 Apple Development / Developer ID 签名，保障重编后 TCC 完全磁盘访问权限不失效。
+# [INPUT]: 依赖 SwiftPM、xcrun actool、codesign、Assets/AppIcon.icon 与 Sources/Nemu/Resources/Info.plist。
+# [OUTPUT]: 生成已签名、含 macOS 27 Liquid Glass 图标（Assets.car + AppIcon.icns）的 dist/Nemu.app，可选安装到 /Applications。
+# [POS]: Nemu 唯一原生应用打包脚本；优先使用本机 Apple Development / Developer ID 签名，保障重编后 TCC 完全磁盘访问权限不失效。
 # [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 
 set -euo pipefail
@@ -9,8 +9,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
-APP_NAME="Veil"
-INFO_PLIST="$ROOT_DIR/Sources/Veil/Resources/Info.plist"
+APP_NAME="Nemu"
+INFO_PLIST="$ROOT_DIR/Sources/Nemu/Resources/Info.plist"
 ICON_BUNDLE="$ROOT_DIR/Assets/AppIcon.icon"
 DIST_DIR="$ROOT_DIR/dist"
 OUT_APP="$DIST_DIR/$APP_NAME.app"

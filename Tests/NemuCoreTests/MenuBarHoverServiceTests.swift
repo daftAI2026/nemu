@@ -1,12 +1,12 @@
 /**
- * [INPUT]: 依赖 Testing 框架与 VeilCore 的 MenuBarHoverService、CommandRunning、ContainerAccessChecking。
+ * [INPUT]: 依赖 Testing 框架与 NemuCore 的 MenuBarHoverService、CommandRunning、ContainerAccessChecking。
  * [OUTPUT]: 提供覆盖版本校验、TCC 权限区分、defaults 读写/删除、布尔解析与 MenuBarAgent 重载的纯单元测试。
- * [POS]: VeilCoreTests 的核心行为契约验证集，不修改宿主机真实偏好。
+ * [POS]: NemuCoreTests 的核心行为契约验证集，不修改宿主机真实偏好。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import Foundation
 import Testing
-@testable import VeilCore
+@testable import NemuCore
 
 // ============================================================================
 // MARK: - 测试替身（Mock Runner / Access Checker）

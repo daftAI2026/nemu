@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Foundation 的 Process、Pipe 与 FileHandle。
  * [OUTPUT]: 对外提供 CommandResult、CommandRunning 协议、ProcessCommandRunner 实现。
- * [POS]: VeilCore 的系统命令执行边界，将外部进程调用抽象为可替换依赖以便纯单元测试。
+ * [POS]: NemuCore 的系统命令执行边界，将外部进程调用抽象为可替换依赖以便纯单元测试。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import Foundation

@@ -1,14 +1,14 @@
 /**
- * [INPUT]: 依赖 Foundation、AppKit、Observation、ServiceManagement 与 VeilCore 的 MenuBarHoverService。
- * [OUTPUT]: 对外提供 @MainActor @Observable 的 VeilViewModel 状态协调器。
- * [POS]: Veil 的视图模型层，按需触发状态探测与切换，零后台轮询、零定时器常驻。
+ * [INPUT]: 依赖 Foundation、AppKit、Observation、ServiceManagement、NemuCore 与 GlobalHotKeyCenter。
+ * [OUTPUT]: 对外提供 @MainActor @Observable 的 NemuViewModel 状态协调器。
+ * [POS]: Nemu 的视图模型层，按需探测与切换偏好、管理可自定义全局热键与登录启动，零后台轮询、零定时器常驻。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
 import Foundation
+import NemuCore
 import Observation
 import ServiceManagement
-import VeilCore
 
 // ============================================================================
 // MARK: - 主视图模型（按需刷新，零空闲消耗）
@@ -16,18 +16,23 @@ import VeilCore
 
 @MainActor
 @Observable
-final class VeilViewModel {
-    private static let autoReloadKey = "veil.autoReloadMenuBar"
+final class NemuViewModel {
+    private static let autoReloadKey = "nemu.autoReloadMenuBar"
+    private static let shortcutStorageKey = "nemu.globalShortcut"
+    private static let shortcutDisabledSentinel = "disabled"
     private static let fullDiskAccessSettingsURL = URL(
         string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
     )!
 
     private let service: MenuBarHoverService
+    private var hotKeyCenter: GlobalHotKeyCenter?
 
     private(set) var state: MenuBarHoverState = .defaultVisible
     private(set) var isBusy = false
     private(set) var notice: String?
     private(set) var launchAtLoginEnabled = false
+    private(set) var shortcut: HotKeyShortcut?
+    private(set) var shortcutWarning: String?
 
     var autoReloadMenuBar: Bool {
         didSet {
@@ -42,7 +47,14 @@ final class VeilViewModel {
         } else {
             self.autoReloadMenuBar = UserDefaults.standard.bool(forKey: Self.autoReloadKey)
         }
+
+        self.shortcut = Self.loadSavedShortcut()
+        self.hotKeyCenter = GlobalHotKeyCenter { [weak self] in
+            self?.handleGlobalHotKeyTriggered()
+        }
+
         refresh()
+        applyHotKeyRegistration(self.shortcut)
     }
 
     // ------------------------------------------------------------------------
@@ -59,6 +71,14 @@ final class VeilViewModel {
         return false
     }
 
+    var hasShortcutConflict: Bool {
+        shortcutWarning != nil
+    }
+
+    var isDefaultShortcut: Bool {
+        shortcut == .defaultToggle
+    }
+
     // ------------------------------------------------------------------------
     // MARK: 偏好读取与切换
     // ------------------------------------------------------------------------
@@ -66,6 +86,18 @@ final class VeilViewModel {
     func refresh() {
         state = service.readState()
         launchAtLoginEnabled = (SMAppService.mainApp.status == .enabled)
+    }
+
+    func toggleHoverMode() {
+        let current = service.readState()
+        state = current
+        guard current.canToggle else {
+            if case .permissionRequired = current {
+                notice = "请先授予 Nemu 完全磁盘访问权限后再使用快捷键"
+            }
+            return
+        }
+        setHoverMode(!current.isHoverModeEnabled)
     }
 
     func setHoverMode(_ enabled: Bool) {
@@ -120,6 +152,83 @@ final class VeilViewModel {
                 self.notice = message
                 self.isBusy = false
             }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // MARK: 自定义全局快捷键与冲突处理
+    // ------------------------------------------------------------------------
+
+    /// 录制期间临时暂停已注册热键，避免旧组合被误触发；取消录制后自动恢复
+    func setShortcutRecording(_ recording: Bool) {
+        if recording {
+            hotKeyCenter?.unregister()
+        } else {
+            applyHotKeyRegistration(shortcut)
+        }
+    }
+
+    func updateShortcut(_ candidate: HotKeyShortcut) {
+        if let validationError = candidate.validate() {
+            shortcutWarning = validationError.localizedDescription
+            applyHotKeyRegistration(shortcut)
+            return
+        }
+
+        shortcut = candidate
+        Self.saveShortcut(candidate)
+        applyHotKeyRegistration(candidate)
+    }
+
+    func clearShortcut() {
+        shortcut = nil
+        shortcutWarning = nil
+        Self.saveShortcut(nil)
+        hotKeyCenter?.unregister()
+        notice = "已关闭全局快捷键"
+    }
+
+    func resetShortcutToDefault() {
+        updateShortcut(.defaultToggle)
+        if shortcutWarning == nil {
+            notice = "已恢复默认快捷键 \(HotKeyShortcut.defaultToggle.displayString)"
+        }
+    }
+
+    private func handleGlobalHotKeyTriggered() {
+        toggleHoverMode()
+    }
+
+    private func applyHotKeyRegistration(_ target: HotKeyShortcut?) {
+        guard let hotKeyCenter else { return }
+        let result = hotKeyCenter.register(target)
+        switch result {
+        case .disabled, .active:
+            shortcutWarning = nil
+        case let .conflict(conflicted, _):
+            shortcutWarning = "\(conflicted.displayString) 已被系统或其他应用占用，请点击更换"
+        }
+    }
+
+    private static func loadSavedShortcut() -> HotKeyShortcut? {
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: shortcutStorageKey) == shortcutDisabledSentinel {
+            return nil
+        }
+        guard let data = defaults.data(forKey: shortcutStorageKey),
+              let decoded = try? JSONDecoder().decode(HotKeyShortcut.self, from: data)
+        else {
+            return .defaultToggle
+        }
+        return decoded
+    }
+
+    private static func saveShortcut(_ shortcut: HotKeyShortcut?) {
+        let defaults = UserDefaults.standard
+        if let shortcut, let data = try? JSONEncoder().encode(shortcut) {
+            defaults.set(data, forKey: shortcutStorageKey)
+        } else {
+            defaults.set(shortcutDisabledSentinel, forKey: shortcutStorageKey)
         }
     }
 

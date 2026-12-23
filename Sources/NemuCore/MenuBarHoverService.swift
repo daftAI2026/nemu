@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Foundation 与同模块 CommandRunner.swift 提供的 CommandRunning。
  * [OUTPUT]: 对外提供 MenuBarHoverPreference、ContainerAccessStatus、ContainerAccessChecking、MenuBarHoverState、MenuBarHoverService。
- * [POS]: VeilCore 的核心领域服务，负责探测受保护容器权限、读写 macOS 27 菜单栏悬停显示偏好并按需重载 MenuBarAgent。
+ * [POS]: NemuCore 的核心领域服务，负责探测受保护容器权限、读写 macOS 27 菜单栏悬停显示偏好并按需重载 MenuBarAgent。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import Foundation

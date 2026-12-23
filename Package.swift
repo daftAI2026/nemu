@@ -1,37 +1,38 @@
 // swift-tools-version: 6.0
 /**
  * [INPUT]: 依赖 Swift Package Manager 与 macOS 15+/27+ 原生框架（Foundation、SwiftUI、AppKit、ServiceManagement），零第三方依赖。
- * [OUTPUT]: 导出 Veil 可执行文件与可独立测试的无头核心库 VeilCore。
- * [POS]: 项目唯一构建清单；图标资源由 Assets/AppIcon.icon 经 scripts/package.sh 编译打入 Veil.app。
+ * [OUTPUT]: 导出 Nemu 可执行文件与可独立测试的无头核心库 NemuCore。
+ * [POS]: 项目唯一构建清单；图标资源由 Assets/AppIcon.icon 经 scripts/package.sh 编译打入 Nemu.app。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import PackageDescription
 
 let package = Package(
-    name: "Veil",
+    name: "Nemu",
     platforms: [.macOS(.v15)],
     products: [
-        .executable(name: "Veil", targets: ["Veil"]),
-        .library(name: "VeilCore", targets: ["VeilCore"]),
+        .executable(name: "Nemu", targets: ["Nemu"]),
+        .library(name: "NemuCore", targets: ["NemuCore"]),
     ],
     targets: [
         .target(
-            name: "VeilCore",
+            name: "NemuCore",
             exclude: ["CLAUDE.md"]
         ),
         .executableTarget(
-            name: "Veil",
-            dependencies: ["VeilCore"],
+            name: "Nemu",
+            dependencies: ["NemuCore"],
             exclude: ["CLAUDE.md", "Resources/Info.plist"],
             linkerSettings: [
                 .linkedFramework("SwiftUI"),
                 .linkedFramework("AppKit"),
+                .linkedFramework("Carbon"),
                 .linkedFramework("ServiceManagement"),
             ]
         ),
         .testTarget(
-            name: "VeilCoreTests",
-            dependencies: ["VeilCore"],
+            name: "NemuCoreTests",
+            dependencies: ["NemuCore"],
             exclude: ["CLAUDE.md"]
         ),
     ]

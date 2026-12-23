@@ -1,24 +1,26 @@
 /**
- * [INPUT]: 依赖 SwiftUI 与同模块的 VeilViewModel、PhosphorIcon，以及 VeilCore 的状态模型。
- * [OUTPUT]: 对外提供 VeilPopoverView 纯 SwiftUI 菜单栏弹窗界面。
- * [POS]: Veil 的主交互界面，负责展示当前状态、核心悬停隐藏开关、完全磁盘访问引导与快捷操作。
+ * [INPUT]: 依赖 SwiftUI 与同模块的 NemuViewModel、PhosphorIcon、ShortcutRecorderButton，以及 NemuCore 的状态模型。
+ * [OUTPUT]: 对外提供 NemuPopoverView 纯 SwiftUI 菜单栏弹窗界面。
+ * [POS]: Nemu 的主交互界面，负责展示当前状态、核心悬停隐藏开关、自定义全局快捷键录制、完全磁盘访问引导与快捷操作。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
+import NemuCore
 import SwiftUI
-import VeilCore
 
 // ============================================================================
 // MARK: - 菜单栏弹窗主视图
 // ============================================================================
 
-struct VeilPopoverView: View {
-    @Bindable var viewModel: VeilViewModel
+struct NemuPopoverView: View {
+    @Bindable var viewModel: NemuViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             headerSection
             Divider()
             contentSection
+            Divider()
+            shortcutSection
             if let notice = viewModel.notice {
                 noticeBanner(notice)
             }
@@ -26,7 +28,7 @@ struct VeilPopoverView: View {
             footerSection
         }
         .padding(14)
-        .frame(width: 296)
+        .frame(width: 304)
         .onAppear {
             viewModel.refresh()
         }
@@ -49,7 +51,7 @@ struct VeilPopoverView: View {
             }
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("Veil")
+                Text("Nemu")
                     .font(.headline)
                 Text("macOS 27 菜单栏悬停显示")
                     .font(.caption)
@@ -165,12 +167,54 @@ struct VeilPopoverView: View {
         }
     }
 
+    // ------------------------------------------------------------------------
+    // MARK: 全局快捷键自定义（零额外权限 + 冲突提醒）
+    // ------------------------------------------------------------------------
+
+    private var shortcutSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("全局切换快捷键")
+                        .font(.caption.weight(.medium))
+                    Text("点击按键框自定义，Esc 取消")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+
+                Spacer()
+
+                ShortcutRecorderButton(
+                    shortcut: viewModel.shortcut,
+                    hasConflict: viewModel.hasShortcutConflict,
+                    onRecordingChanged: { viewModel.setShortcutRecording($0) },
+                    onShortcutCaptured: { viewModel.updateShortcut($0) },
+                    onClear: { viewModel.clearShortcut() }
+                )
+            }
+
+            if let warning = viewModel.shortcutWarning {
+                Text(warning)
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if !viewModel.isDefaultShortcut {
+                Button("恢复默认 \(HotKeyShortcut.defaultToggle.displayString)") {
+                    viewModel.resetShortcutToDefault()
+                }
+                .buttonStyle(.plain)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private var permissionCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("需要「完全磁盘访问权限」")
                 .font(.subheadline.weight(.semibold))
 
-            Text("macOS 将 com.apple.MenuBar 放在受系统保护的容器内。在系统设置中允许 Veil 后即可直接切换。")
+            Text("macOS 将 com.apple.MenuBar 放在受系统保护的容器内。在系统设置中允许 Nemu 后即可直接切换。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -185,7 +229,7 @@ struct VeilPopoverView: View {
             .controlSize(.small)
 
             HStack(spacing: 8) {
-                Button("在访达中定位 Veil") {
+                Button("在访达中定位 Nemu") {
                     viewModel.revealAppInFinder()
                 }
                 .frame(maxWidth: .infinity)
@@ -270,7 +314,7 @@ struct VeilPopoverView: View {
 
                 Spacer()
 
-                Button("退出 Veil") {
+                Button("退出 Nemu") {
                     viewModel.quit()
                 }
                 .buttonStyle(.plain)

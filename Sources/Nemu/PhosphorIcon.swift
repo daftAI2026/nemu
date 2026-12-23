@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 SwiftUI 与 AppKit，内嵌 Phosphor Icons（MIT 协议）官方 eye-closed-bold 与 eye-bold 矢量路径。
  * [OUTPUT]: 对外提供 PhosphorGlyph、PhosphorShape 与 PhosphorMenuBarImage 模板图标渲染器。
- * [POS]: Veil 的纯矢量图标层，确保菜单栏图标与 Icon Composer 应用图标共享同一 Phosphor 视觉语言。
+ * [POS]: Nemu 的纯矢量图标层，确保菜单栏图标与 Icon Composer 应用图标共享同一 Phosphor 视觉语言。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit

@@ -45,8 +45,8 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "veil-backdrop.svg",
-          "name": "Veil Backdrop",
+          "image-name": "nemu-backdrop.svg",
+          "name": "Nemu Backdrop",
           "position": {
             "scale": 0.68,
             "translation-in-points": [

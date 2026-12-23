@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 SwiftUI 与同模块的 VeilViewModel、VeilPopoverView、PhosphorIcon。
- * [OUTPUT]: 定义 @main 入口 VeilApp，以纯 SwiftUI MenuBarExtra 驻留系统菜单栏。
- * [POS]: Veil 应用唯一入口，无主窗口、无 Dock 图标，仅响应菜单栏点击展开弹窗。
+ * [INPUT]: 依赖 SwiftUI 与同模块的 NemuViewModel、NemuPopoverView、PhosphorIcon。
+ * [OUTPUT]: 定义 @main 入口 NemuApp，以纯 SwiftUI MenuBarExtra 驻留系统菜单栏。
+ * [POS]: Nemu 应用唯一入口，无主窗口、无 Dock 图标，仅响应菜单栏点击展开弹窗。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import SwiftUI
@@ -11,12 +11,12 @@ import SwiftUI
 // ============================================================================
 
 @main
-struct VeilApp: App {
-    @State private var viewModel = VeilViewModel()
+struct NemuApp: App {
+    @State private var viewModel = NemuViewModel()
 
     var body: some Scene {
         MenuBarExtra {
-            VeilPopoverView(viewModel: viewModel)
+            NemuPopoverView(viewModel: viewModel)
         } label: {
             Image(
                 nsImage: PhosphorMenuBarImage.image(
@@ -24,7 +24,7 @@ struct VeilApp: App {
                     dimmed: viewModel.isMenuBarIconDimmed
                 )
             )
-            .accessibilityLabel("Veil")
+            .accessibilityLabel("Nemu")
         }
         .menuBarExtraStyle(.window)
     }

@@ -1,8 +1,8 @@
 <p align="right"><a href="./README.md">English</a> | <strong>简体中文</strong></p>
 
 <div align="center">
-  <img src="Assets/AppIcon-preview.png" alt="Veil 应用图标" width="112" />
-  <h1>Veil</h1>
+  <img src="Assets/AppIcon-preview.png" alt="Nemu 应用图标" width="112" />
+  <h1>Nemu</h1>
   <p><em>为 macOS 27 隐藏功能「悬停显示菜单栏图标」打造的纯 SwiftUI 极简菜单栏开关。</em></p>
 </div>
 
@@ -14,6 +14,8 @@
 
 ## 背景与原理
 
+**Nemu**（ねむ / 眠）—— 静息时让菜单栏闭眼打盹，指针轻触屏幕顶部时悄然醒来。
+
 Apple 已在 **macOS 27** 的 `MenuBarAgent`（`MenuBarCore`）中内置了类似 iPadOS 的菜单栏悬停显示开关，对应受保护容器 `com.apple.MenuBar` 中的隐藏偏好键 `MenuBarShowMenuItemsOnHover`：
 
 ```bash
@@ -24,18 +26,24 @@ defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuIte
 defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
 ```
 
-**Veil** 用零第三方依赖的纯 SwiftUI `MenuBarExtra` 把它封装成一个轻量小工具：
+**Nemu** 用零第三方依赖的纯 SwiftUI `MenuBarExtra` 把它封装成一个轻量小工具：
 
-- **零后台消耗**：无定时器、无轮询、无 Dock 图标（`LSUIElement = true`），仅在打开弹窗时按需检测状态。
+- **零后台消耗**：无定时器、无轮询、无 Dock 图标（`LSUIElement = true`），仅在打开弹窗或触发热键时按需工作。
+- **可自定义全局快捷键（零额外权限 + 防冲突）**：默认采用低冲突三修饰组合 **`⌃⌥⌘M`**，点击弹窗按键框即可随时录制自定义组合或一键关闭。底层走内核级 Carbon `RegisterEventHotKey`，**无需辅助功能/输入监控权限**、空闲 0% CPU，内置系统保留键拦截并在系统级占用时实时提示。
 - **精准权限诊断**：通过探测 `~/Library/Group Containers/com.apple.MenuBar` 可读性，准确区分「未授予完全磁盘访问权限」与「默认未设置」，一键跳转系统设置并在访达定位 App。
 - **即时生效**：支持切换时自动重启 `MenuBarAgent`（由 `launchd` `KeepAlive = true` 立即拉起），无需注销重登。
 - **原生视觉**：应用图标基于 [Phosphor Icons](https://phosphoricons.com/)（`eye-closed` / `eye`，MIT 协议），并使用 Apple **Icon Composer**（`Assets/AppIcon.icon`）构建 macOS 27 液态玻璃多图层图标。
 
-## 为什么需要「完全磁盘访问权限」
+## 权限与未公证安装说明
 
-在 macOS 27 中，`~/Library/Group Containers/com.apple.MenuBar` 属于受系统保护的受限应用组容器（`com.apple.private.security.restricted-application-groups`）。在未授予**完全磁盘访问权限**时，无论是终端还是第三方应用执行 `defaults -container com.apple.MenuBar`，都会被 `cfprefsd` 拒绝。
-
-在 **系统设置 → 隐私与安全性 → 完全磁盘访问权限** 中勾选 `Veil.app` 后，即可正常读写该系统偏好。
+1. **完全磁盘访问权限（必需）**：
+   在 macOS 27 中，`~/Library/Group Containers/com.apple.MenuBar` 属于受系统保护的受限应用组容器。在 **系统设置 → 隐私与安全性 → 完全磁盘访问权限** 中勾选 `Nemu.app` 后，即可正常读写该系统偏好。
+2. **未公证版本与 Gatekeeper 隔离属性**：
+   - **本机通过 `./scripts/package.sh --install` 源码构建安装**：文件在本机生成、不带下载隔离标记，**无需**执行额外命令。
+   - **从 GitHub Releases 下载未公证（未 Apple 验签）压缩包分发给他人时**：首次打开若系统提示“无法验证开发者 / 已损坏”，只需执行一次清除下载隔离属性命令即可：
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/Nemu.app
+     ```
 
 ## 构建与安装
 
@@ -47,7 +55,7 @@ swift test
 
 # 编译发布版、使用 actool 编译 Icon Composer 图标、签名并安装到 /Applications
 ./scripts/package.sh --install
-open /Applications/Veil.app
+open /Applications/Nemu.app
 ```
 
 > `scripts/package.sh` 会优先使用本机 `Developer ID Application` 或 `Apple Development` 证书签名，避免重编后 macOS 重置 TCC 完全磁盘访问授权。
