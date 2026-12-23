@@ -115,12 +115,9 @@ final class NemuViewModel {
             if shouldReload, nextState.canToggle {
                 do {
                     try service.restartMenuBarAgent()
-                    reloadNote = enabled ? "已开启并重载菜单栏" : "已恢复默认并重载菜单栏"
                 } catch {
-                    reloadNote = "偏好已写入，但重载 MenuBarAgent 失败：\(error.localizedDescription)"
+                    reloadNote = "菜单栏重载失败：\(error.localizedDescription)"
                 }
-            } else if nextState.canToggle {
-                reloadNote = enabled ? "已写入开启配置" : "已删除配置（恢复默认）"
             }
 
             await MainActor.run { [weak self] in
@@ -139,12 +136,12 @@ final class NemuViewModel {
 
         let service = self.service
         Task.detached(priority: .userInitiated) {
-            let message: String
+            let message: String?
             do {
                 try service.restartMenuBarAgent()
-                message = "已重载 MenuBarAgent"
+                message = "已重载菜单栏"
             } catch {
-                message = "重载失败：\(error.localizedDescription)"
+                message = "菜单栏重载失败：\(error.localizedDescription)"
             }
 
             await MainActor.run { [weak self] in
@@ -185,14 +182,12 @@ final class NemuViewModel {
         shortcutWarning = nil
         Self.saveShortcut(nil)
         hotKeyCenter?.unregister()
-        notice = "已关闭全局快捷键"
+        notice = nil
     }
 
     func resetShortcutToDefault() {
+        notice = nil
         updateShortcut(.defaultToggle)
-        if shortcutWarning == nil {
-            notice = "已恢复默认快捷键 \(HotKeyShortcut.defaultToggle.displayString)"
-        }
     }
 
     private func handleGlobalHotKeyTriggered() {
@@ -206,7 +201,7 @@ final class NemuViewModel {
         case .disabled, .active:
             shortcutWarning = nil
         case let .conflict(conflicted, _):
-            shortcutWarning = "\(conflicted.displayString) 已被系统或其他应用占用，请点击更换"
+            shortcutWarning = "\(conflicted.displayString) 已被其他功能占用，请更换"
         }
     }
 

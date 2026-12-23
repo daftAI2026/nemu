@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 SwiftUI、AppKit 与 NemuCore 的 HotKeyShortcut。
+ * [INPUT]: 依赖 SwiftUI、AppKit、NemuCore 的 HotKeyShortcut 与 NemuStyle 视觉 token。
  * [OUTPUT]: 对外提供 ShortcutRecorderButton 纯 SwiftUI 内联快捷键录制控件。
- * [POS]: Nemu 弹窗中的自定义快捷键录入器；仅在点击进入录制态时临时挂载本地按键监听器，结束即卸载，空闲零开销。
+ * [POS]: Nemu 弹窗中的自定义快捷键录入器；仅在录制态临时挂载本地按键监听，结束即卸载，空闲零开销。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
@@ -23,7 +23,7 @@ struct ShortcutRecorderButton: View {
     @State private var monitor: Any?
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: NemuStyle.Space.sm) {
             Button {
                 if isRecording {
                     stopRecording()
@@ -32,28 +32,31 @@ struct ShortcutRecorderButton: View {
                 }
             } label: {
                 Text(buttonLabel)
-                    .font(.caption.monospaced().weight(.medium))
+                    .font(NemuStyle.keycap)
                     .foregroundStyle(labelColor)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(backgroundFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .padding(.horizontal, NemuStyle.Space.md)
+                    .frame(height: NemuStyle.Space.xxl)
+                    .background(backgroundFill, in: RoundedRectangle(cornerRadius: NemuStyle.Radius.small, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(borderColor, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: NemuStyle.Radius.small, style: .continuous)
+                            .strokeBorder(borderColor, lineWidth: NemuStyle.hairlineWidth)
                     )
             }
             .buttonStyle(.plain)
+            .animation(NemuStyle.transition, value: isRecording)
 
             if shortcut != nil && !isRecording {
                 Button {
                     onClear()
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                    Image(systemName: "xmark")
+                        .font(NemuStyle.smallMedium)
+                        .foregroundStyle(NemuStyle.Colors.tertiaryLabel)
+                        .frame(width: NemuStyle.Space.xl, height: NemuStyle.Space.xxl)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("关闭全局快捷键")
+                .help("清除快捷键")
             }
         }
         .onDisappear {
@@ -62,30 +65,30 @@ struct ShortcutRecorderButton: View {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 视觉样式计算
+    // MARK: 语义配色映射
     // ------------------------------------------------------------------------
 
     private var buttonLabel: String {
-        if isRecording { return "按下组合键…" }
+        if isRecording { return "请按快捷键" }
         return shortcut?.displayString ?? "未设置"
     }
 
     private var labelColor: Color {
-        if isRecording { return .accentColor }
-        if hasConflict { return .orange }
-        return shortcut == nil ? .secondary : .primary
+        if isRecording { return NemuStyle.Colors.accent }
+        if hasConflict { return NemuStyle.Colors.warning }
+        return shortcut == nil ? NemuStyle.Colors.tertiaryLabel : NemuStyle.Colors.label
     }
 
     private var backgroundFill: Color {
-        if isRecording { return .accentColor.opacity(0.14) }
-        if hasConflict { return .orange.opacity(0.14) }
-        return .secondary.opacity(0.12)
+        if isRecording { return NemuStyle.Colors.accentFill }
+        if hasConflict { return NemuStyle.Colors.warningFill }
+        return NemuStyle.Colors.subtleFill
     }
 
     private var borderColor: Color {
-        if isRecording { return .accentColor }
-        if hasConflict { return .orange.opacity(0.6) }
-        return .clear
+        if isRecording { return NemuStyle.Colors.accent }
+        if hasConflict { return NemuStyle.Colors.warning }
+        return NemuStyle.Colors.separator
     }
 
     // ------------------------------------------------------------------------
