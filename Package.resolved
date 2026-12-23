@@ -1,0 +1,15 @@
+{
+  "originHash" : "4625c511a5b70c901befc4a7673dbda20a090f0e6afbe55c5e79ae7388b3e1d4",
+  "pins" : [
+    {
+      "identity" : "cua-permission-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/daftAI2026/cua-permission-kit.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "d5e930416198d34ea7ed7bbfe5996dbc96a42045"
+      }
+    }
+  ],
+  "version" : 3
+}

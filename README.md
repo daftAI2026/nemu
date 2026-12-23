@@ -31,9 +31,9 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 - **One-click menu bar toggle**: **Left-click** the menu bar icon to toggle hover-hide instantaneously with Apple's native **SF Symbols** `eye` ↔ `eye.half.closed` Magic Replace animation (zero `MenuBarAgent` restart flicker); **right-click** (or `⌥`-click) to open settings.
 - **Zero background overhead**: No polling, no timers, no Dock icon (`LSUIElement = true`). Reads state only when you interact or press your hotkey.
 - **Customizable global hotkey (zero extra permissions)**: Defaults to a low-collision 3-modifier chord (`⌃⌥⌘M`), customizable via a native macOS shortcut field with built-in clear button. Uses Carbon `RegisterEventHotKey` so it requires **no Accessibility or Input Monitoring permission**, burns **0% idle CPU**, blocks reserved system keys, and detects OS-level shortcut conflicts immediately.
-- **Exact TCC diagnostics**: Distinguishes missing **Full Disk Access** from an unset default key by probing `~/Library/Group Containers/com.apple.MenuBar`, with one-click shortcuts to System Settings and Finder.
+- **Interactive Full Disk Access onboarding**: Powered by [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit) — opens System Settings directly to Full Disk Access, docks a draggable **Nemu** card right beneath the Settings window, and detects authorization automatically.
 - **Instant live toggle**: Writes `MenuBarShowMenuItemsOnHover` directly without restarting `MenuBarAgent`, with a manual reload button in settings if ever needed.
-- **Native macOS 27 craft**: Apple **Icon Composer** (`.icon`) Liquid Glass crescent moon app icon ([Phosphor Icons](https://phosphoricons.com/), MIT License) paired with native **SF Symbols** in the menu bar.
+- **Native macOS 27 craft**: Apple **Icon Composer** (`.icon`) Liquid Glass half-closed eye app icon paired seamlessly with native **SF Symbols** `eye` ↔ `eye.half.closed` in the menu bar.
 
 > Note: Apple's `MenuBarShowMenuItemsOnHover` controls the **left-side application menu items** (File, Edit, View, …) just like iPadOS; right-side Control Center, Clock, and status items remain visible.
 
@@ -64,5 +64,5 @@ open /Applications/Nemu.app
 
 ## Credits
 
-- Icons from [Phosphor Icons](https://phosphoricons.com/) (`moon-fill`, `moon`), licensed under MIT.
-- App icon layered in Apple **Icon Composer** (`Assets/AppIcon.icon`).
+- Permission onboarding UI powered by [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit).
+- App icon layered in Apple **Icon Composer** (`Assets/AppIcon.icon`), paired with Apple **SF Symbols**.

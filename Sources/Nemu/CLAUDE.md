@@ -3,9 +3,10 @@
 > L2 | 父级: ../../CLAUDE.md
 
 ## 成员清单
-- `NemuApp.swift`: `@main` 入口与 `NemuAppDelegate`，以 accessory 模式驻留菜单栏，无 Dock 图标与主窗口。
+- `NemuApp.swift`: `@main` 入口与 `NemuAppDelegate`，以 accessory 模式驻留菜单栏，首次缺权限时自动拉起 CUA 授权引导。
 - `StatusBarController.swift`: 菜单栏状态项控制器，实现左键零延迟切换（原生 SF Symbols `eye` ↔ `eye.half.closed` Magic Replace 动画）与右键居中对齐设置弹窗（`show` 前预测量 `contentSize`）。
-- `NemuViewModel.swift`: `@MainActor @Observable` 状态协调器，乐观切换并回读校准偏好（不触发 `MenuBarAgent` 重启闪烁）、绑定全局热键与 `SMAppService.mainApp` 登录启动，零后台轮询。
+- `PermissionGuideCoordinator.swift`: 集成 `daftAI2026/cua-permission-kit` 的完全磁盘访问权限引导协调器，驱动系统设置联动拖拽卡片与授权自动检测。
+- `NemuViewModel.swift`: `@MainActor @Observable` 状态协调器，乐观切换并回读校准偏好、绑定全局热键、权限引导与 `SMAppService.mainApp` 登录启动，零后台轮询。
 - `NemuStyle.swift`: 唯一视觉 token 入口，复用 Hoopoe OKLCH 中性色表与 14/13/12pt 字号、4/6/8/12/16/24pt 间距、0.5pt 线宽及 250ms ease-out 动效。
 - `NemuPopoverView.swift`: 纯 SwiftUI 右键设置弹窗，去除冗余标题图标与复制命令，全原生 Switch 与快捷键输入框。
 - `ShortcutRecorderButton.swift`: 封装原生 AppKit `NSTextField`（`roundedBezel` + 光学居中 Cell + 系统字体 + 原生焦点环）与内置 `xmark.circle.fill` 清除按钮。

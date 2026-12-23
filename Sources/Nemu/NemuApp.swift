@@ -32,5 +32,6 @@ final class NemuAppDelegate: NSObject, NSApplicationDelegate {
         let vm = NemuViewModel()
         viewModel = vm
         statusBarController = StatusBarController(viewModel: vm)
+        vm.presentPermissionGuideOnLaunchIfNeeded()
     }
 }

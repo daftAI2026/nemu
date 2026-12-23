@@ -183,9 +183,9 @@ struct NemuPopoverView: View {
             }
 
             Button {
-                viewModel.openFullDiskAccessSettings()
+                viewModel.presentPermissionGuide()
             } label: {
-                Text("前往系统设置")
+                Text("开始授权引导")
                     .font(NemuStyle.smallMedium)
                     .frame(maxWidth: .infinity)
             }
@@ -193,8 +193,8 @@ struct NemuPopoverView: View {
             .controlSize(.regular)
 
             HStack {
-                Button("在访达中显示") {
-                    viewModel.revealAppInFinder()
+                Button("直接打开系统设置") {
+                    viewModel.openFullDiskAccessSettings()
                 }
                 .buttonStyle(.plain)
                 .font(NemuStyle.small)

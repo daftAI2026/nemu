@@ -20,25 +20,50 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "moon.svg",
-          "name": "Crescent Moon",
+          "image-name": "eyelid.svg",
+          "name": "Half-Closed Eyelid",
           "position": {
-            "scale": 0.56,
+            "scale": 0.64,
             "translation-in-points": [
-              -2,
-              4
+              0,
+              0
             ]
           }
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.55
       },
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.28
+        "value": 0.25
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "eye-base.svg",
+          "name": "Eye Contour",
+          "position": {
+            "scale": 0.64,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.35
       }
     }
   ],

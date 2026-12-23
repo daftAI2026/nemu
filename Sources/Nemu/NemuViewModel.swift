@@ -25,6 +25,7 @@ final class NemuViewModel {
 
     private let service: MenuBarHoverService
     private var hotKeyCenter: GlobalHotKeyCenter?
+    private var permissionGuide: PermissionGuideCoordinator?
 
     private(set) var state: MenuBarHoverState = .defaultVisible
     private(set) var isBusy = false
@@ -38,6 +39,9 @@ final class NemuViewModel {
         self.shortcut = Self.loadSavedShortcut()
         self.hotKeyCenter = GlobalHotKeyCenter { [weak self] in
             self?.handleGlobalHotKeyTriggered()
+        }
+        self.permissionGuide = PermissionGuideCoordinator(service: service) { [weak self] in
+            self?.refresh()
         }
 
         refresh()
@@ -221,6 +225,16 @@ final class NemuViewModel {
         } catch {
             launchAtLoginEnabled = (SMAppService.mainApp.status == .enabled)
             notice = "登录项设置失败：\(error.localizedDescription)"
+        }
+    }
+
+    func presentPermissionGuide() {
+        permissionGuide?.present()
+    }
+
+    func presentPermissionGuideOnLaunchIfNeeded() {
+        if case .permissionRequired = state {
+            permissionGuide?.presentIfNeeded()
         }
     }
 

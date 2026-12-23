@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256">
+  <!-- 眼眶轮廓 + 镂空半瞳（无假黑遮盖，Liquid Glass 真实折射） -->
+  <path d="M230,128 C206,170 170,196 128,196 C86,196 50,170 26,128 C50,86 86,60 128,60 C170,60 206,86 230,128 Z" fill="none" stroke="#F8FAFC" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+  <path fill-rule="evenodd" d="M88,116 A40,40 0 0,0 168,116 Z M112,116 A16,16 0 0,0 144,116 Z" fill="#F8FAFC"/>
+</svg>

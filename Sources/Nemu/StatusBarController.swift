@@ -69,7 +69,7 @@ final class StatusBarController: NSObject {
             return
         }
 
-        // 左键：有权限时零延迟直接切换；未授权或异常时自动展开弹窗引导
+        // 左键：有权限时零延迟直接切换；未授权时直接拉起 CUA 交互式授权引导
         if viewModel.state.canToggle {
             if popover.isShown {
                 popover.performClose(sender)
@@ -79,6 +79,11 @@ final class StatusBarController: NSObject {
             viewModel.refresh()
             if viewModel.state.canToggle {
                 viewModel.toggleHoverMode()
+            } else if case .permissionRequired = viewModel.state {
+                if popover.isShown {
+                    popover.performClose(sender)
+                }
+                viewModel.presentPermissionGuide()
             } else {
                 showPopover(relativeTo: sender)
             }

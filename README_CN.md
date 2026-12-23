@@ -31,9 +31,9 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 - **左键零延迟即切、右键设参**：**左键点击**菜单栏图标立即切换开关，触发原生 **SF Symbols** `eye` ↔ `eye.half.closed`（睁眼 ↔ 微眯打盹）Magic Replace 动画（直接实时生效，不重启菜单栏不闪烁）；**右键点击**（或 `⌥`+左键）展开原生设置弹窗。
 - **零后台消耗**：无定时器、无轮询、无 Dock 图标（`LSUIElement = true`），仅在交互或触发热键时按需工作。
 - **原生快捷键输入框（零额外权限 + 防冲突）**：默认低冲突三修饰组合 **`⌃⌥⌘M`**，采用原生 AppKit 输入框与内置清除按钮自定义。底层走内核级 Carbon `RegisterEventHotKey`，**无需辅助功能/输入监控权限**、空闲 0% CPU，内置系统保留键拦截并在系统级占用时实时提示。
-- **精准权限诊断**：通过探测 `~/Library/Group Containers/com.apple.MenuBar` 可读性，准确区分「未授予完全磁盘访问权限」与「默认未设置」，一键跳转系统设置并在访达定位 App。
+- **交互式完全磁盘访问引导**：集成 [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit)，首次未授权时自动打开系统设置「完全磁盘访问权限」页并在下方贴合浮出可拖拽的 `Nemu` 卡片，拖入授权后自动识别并完成收起。
 - **丝滑实时生效**：直接写入 `MenuBarShowMenuItemsOnHover`，由系统 `MenuBarAgent` 实时响应，无需重启整个菜单栏；右键面板保留手动「重载菜单栏」兜底。
-- **原生视觉**：应用图标基于 [Phosphor Icons](https://phosphoricons.com/)（`moon`，MIT 协议）经 Apple **Icon Composer**（`Assets/AppIcon.icon`）构建 macOS 27 液态玻璃新月图标；菜单栏使用系统原生 **SF Symbols**。
+- **原生视觉统一**：应用图标采用 Apple **Icon Composer**（`Assets/AppIcon.icon`）构建的 macOS 27 液态玻璃半合眼图标，与菜单栏原生 **SF Symbols** `eye` ↔ `eye.half.closed` 保持完全一致的视觉语言。
 
 > 说明：Apple 的 `MenuBarShowMenuItemsOnHover` 与 iPadOS 保持一致，控制的是**左侧应用菜单项**（文件、编辑、显示等）；右侧时钟、控制中心与状态图标保持常驻。
 
@@ -65,5 +65,5 @@ open /Applications/Nemu.app
 
 ## 致谢
 
-- 图标图形源自 [Phosphor Icons](https://phosphoricons.com/)（MIT 协议）。
-- 液态玻璃应用图标由 Apple **Icon Composer** 文档（`Assets/AppIcon.icon`）定义并编译。
+- 授权引导组件来自 [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit)。
+- 液态玻璃应用图标由 Apple **Icon Composer** 文档（`Assets/AppIcon.icon`）定义并编译，菜单栏图标采用 Apple **SF Symbols**。
