@@ -17,7 +17,6 @@ import ServiceManagement
 @MainActor
 @Observable
 final class NemuViewModel {
-    private static let autoReloadKey = "nemu.autoReloadMenuBar"
     private static let shortcutStorageKey = "nemu.globalShortcut"
     private static let shortcutDisabledSentinel = "disabled"
     private static let fullDiskAccessSettingsURL = URL(
@@ -34,20 +33,8 @@ final class NemuViewModel {
     private(set) var shortcut: HotKeyShortcut?
     private(set) var shortcutWarning: String?
 
-    var autoReloadMenuBar: Bool {
-        didSet {
-            UserDefaults.standard.set(autoReloadMenuBar, forKey: Self.autoReloadKey)
-        }
-    }
-
     init(service: MenuBarHoverService = MenuBarHoverService()) {
         self.service = service
-        if UserDefaults.standard.object(forKey: Self.autoReloadKey) == nil {
-            self.autoReloadMenuBar = true
-        } else {
-            self.autoReloadMenuBar = UserDefaults.standard.bool(forKey: Self.autoReloadKey)
-        }
-
         self.shortcut = Self.loadSavedShortcut()
         self.hotKeyCenter = GlobalHotKeyCenter { [weak self] in
             self?.handleGlobalHotKeyTriggered()
@@ -61,8 +48,8 @@ final class NemuViewModel {
     // MARK: 派生展示属性
     // ------------------------------------------------------------------------
 
-    var menuBarGlyph: PhosphorGlyph {
-        state.isHoverModeEnabled ? .moonFill : .moonRegular
+    var menuBarSymbolName: String {
+        state.isHoverModeEnabled ? "eye.slash" : "eye"
     }
 
     var isMenuBarIconDimmed: Bool {
@@ -89,41 +76,32 @@ final class NemuViewModel {
     }
 
     func toggleHoverMode() {
-        let current = service.readState()
-        state = current
-        guard current.canToggle else {
-            if case .permissionRequired = current {
-                notice = "请先授予 Nemu 完全磁盘访问权限后再使用快捷键"
+        guard !isBusy else { return }
+        if !state.canToggle {
+            refresh()
+            guard state.canToggle else {
+                if case .permissionRequired = state {
+                    notice = "请先授予 Nemu 完全磁盘访问权限后再使用快捷键"
+                }
+                return
             }
-            return
         }
-        setHoverMode(!current.isHoverModeEnabled)
+        setHoverMode(!state.isHoverModeEnabled)
     }
 
     func setHoverMode(_ enabled: Bool) {
         guard !isBusy else { return }
         isBusy = true
         notice = nil
+        // 乐观更新菜单栏图标与状态，写入后以磁盘真实状态校准（MenuBarAgent 实时监听，无需 killall 闪烁）
+        state = enabled ? .enabled : .defaultVisible
 
         let service = self.service
-        let shouldReload = self.autoReloadMenuBar
-
         Task.detached(priority: .userInitiated) {
-            let nextState = service.setEnabled(enabled)
-            var reloadNote: String?
-
-            if shouldReload, nextState.canToggle {
-                do {
-                    try service.restartMenuBarAgent()
-                } catch {
-                    reloadNote = "菜单栏重载失败：\(error.localizedDescription)"
-                }
-            }
-
+            let verifiedState = service.setEnabled(enabled)
             await MainActor.run { [weak self] in
                 guard let self else { return }
-                self.state = nextState
-                self.notice = reloadNote
+                self.state = verifiedState
                 self.isBusy = false
             }
         }

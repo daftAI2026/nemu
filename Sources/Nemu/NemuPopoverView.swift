@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 SwiftUI 与同模块的 NemuStyle、NemuViewModel、PhosphorIcon、ShortcutRecorderButton，以及 NemuCore 的状态模型。
+ * [INPUT]: 依赖 SwiftUI 与同模块的 NemuStyle、NemuViewModel、ShortcutRecorderButton，以及 NemuCore 的状态模型。
  * [OUTPUT]: 对外提供 NemuPopoverView 纯 SwiftUI 右键设置弹窗界面。
- * [POS]: Nemu 的设置弹窗界面；采用 Hoopoe OKLCH 中性色表、13/12pt 两档字号、原生控件与 0.5pt 分隔线，无冗余复制命令与解释文案。
+ * [POS]: Nemu 的设置弹窗界面；采用 Hoopoe OKLCH 中性色表、14/13/12pt 三档字号、原生控件与 0.5pt 分隔线，无冗余图标与复制命令。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import NemuCore
@@ -50,11 +50,7 @@ struct NemuPopoverView: View {
     // ------------------------------------------------------------------------
 
     private var headerSection: some View {
-        HStack(spacing: NemuStyle.Space.md) {
-            PhosphorShape(glyph: viewModel.menuBarGlyph)
-                .fill(statusIconColor, style: FillStyle(eoFill: true))
-                .frame(width: 15, height: 15)
-
+        HStack(alignment: .firstTextBaseline) {
             Text("Nemu")
                 .font(NemuStyle.brand)
                 .foregroundStyle(NemuStyle.Colors.primaryText)
@@ -86,19 +82,6 @@ struct NemuPopoverView: View {
         switch viewModel.state {
         case .enabled:
             return NemuStyle.Colors.primaryText
-        case .defaultVisible:
-            return NemuStyle.Colors.secondaryText
-        case .permissionRequired:
-            return NemuStyle.Colors.warning
-        case .unsupportedOS, .error:
-            return NemuStyle.Colors.error
-        }
-    }
-
-    private var statusIconColor: Color {
-        switch viewModel.state {
-        case .enabled:
-            return NemuStyle.Colors.primary
         case .defaultVisible:
             return NemuStyle.Colors.secondaryText
         case .permissionRequired:
@@ -157,7 +140,7 @@ struct NemuPopoverView: View {
                         onShortcutCaptured: { viewModel.updateShortcut($0) },
                         onClear: { viewModel.clearShortcut() }
                     )
-                    .frame(width: 112, height: 22)
+                    .frame(width: 104, height: 22)
                 }
                 .frame(minHeight: NemuStyle.Space.xxl)
 

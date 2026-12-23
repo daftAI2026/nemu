@@ -36,7 +36,7 @@ struct ShortcutRecorderButton: NSViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NativeShortcutFieldView, context: Context) -> CGSize? {
-        CGSize(width: 112, height: 22)
+        CGSize(width: 104, height: 22)
     }
 }
 
@@ -67,7 +67,7 @@ final class NativeShortcutFieldView: NSView {
     }
 
     override var intrinsicContentSize: NSSize {
-        NSSize(width: 112, height: 22)
+        NSSize(width: 104, height: 22)
     }
 
     func update(shortcut: HotKeyShortcut?, hasConflict: Bool) {
@@ -81,6 +81,7 @@ final class NativeShortcutFieldView: NSView {
     // ------------------------------------------------------------------------
 
     private func setupControls() {
+        textField.cell = PaddedRecorderTextFieldCell()
         textField.bezelStyle = .roundedBezel
         textField.isBezeled = true
         textField.isEditable = false
@@ -88,7 +89,7 @@ final class NativeShortcutFieldView: NSView {
         textField.drawsBackground = true
         textField.focusRingType = .default
         textField.alignment = .center
-        textField.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .medium)
+        textField.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         textField.placeholderString = "未设置"
         textField.translatesAutoresizingMaskIntoConstraints = false
 
@@ -133,24 +134,31 @@ final class NativeShortcutFieldView: NSView {
     }
 
     private func syncAppearance() {
+        let paddedCell = textField.cell as? PaddedRecorderTextFieldCell
+
         if isRecording {
+            paddedCell?.trailingClearInset = 0
             textField.stringValue = ""
             textField.placeholderString = "请按快捷键"
             textField.textColor = .controlAccentColor
             clearButton.isHidden = true
+            textField.needsDisplay = true
             return
         }
 
         textField.placeholderString = "未设置"
         if let shortcut = currentShortcut {
+            paddedCell?.trailingClearInset = 18
             textField.stringValue = shortcut.displayString
             textField.textColor = hasConflict ? .systemOrange : .labelColor
             clearButton.isHidden = false
         } else {
+            paddedCell?.trailingClearInset = 0
             textField.stringValue = ""
             textField.textColor = .labelColor
             clearButton.isHidden = true
         }
+        textField.needsDisplay = true
     }
 
     @objc private func handleClearClicked() {
@@ -188,6 +196,23 @@ final class NativeShortcutFieldView: NSView {
         if flags.contains(.shift) { result.insert(.shift) }
         if flags.contains(.command) { result.insert(.command) }
         return result
+    }
+}
+
+// ============================================================================
+// MARK: - 光学居中 Cell（为右侧原生清除按钮预留平衡内边距）
+// ============================================================================
+
+private final class PaddedRecorderTextFieldCell: NSTextFieldCell {
+    var trailingClearInset: CGFloat = 0
+
+    override func drawingRect(forBounds rect: NSRect) -> NSRect {
+        var adjusted = super.drawingRect(forBounds: rect)
+        if trailingClearInset > 0 {
+            adjusted.size.width = max(0, adjusted.size.width - trailingClearInset)
+            adjusted.origin.x += 2
+        }
+        return adjusted
     }
 }
 

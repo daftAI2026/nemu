@@ -1,21 +1,24 @@
 /**
- * [INPUT]: 依赖 AppKit、SwiftUI、Observation 与同模块的 NemuViewModel、NemuPopoverView、PhosphorIcon。
- * [OUTPUT]: 对外提供 @MainActor 的 StatusBarController，实现左键一键切换、右键（或 ⌥+左键）展开原生设置弹窗。
- * [POS]: Nemu 的菜单栏交互控制器；弥补 SwiftUI MenuBarExtra 无法区分左右键的局限，零后台轮询、按状态变化驱动图标重绘。
+ * [INPUT]: 依赖 AppKit、SwiftUI、Observation、Symbols 与同模块的 NemuViewModel、NemuPopoverView。
+ * [OUTPUT]: 对外提供 @MainActor 的 StatusBarController，实现左键零延迟切换（配 SF Symbols eye ↔ eye.slash Magic Replace 原生动画）与右键设置弹窗。
+ * [POS]: Nemu 的菜单栏状态项控制器；原生响应左右键，零后台轮询、按状态变化驱动 SF Symbols 过渡动画。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
 import Observation
 import SwiftUI
+import Symbols
 
 // ============================================================================
-// MARK: - 菜单栏状态项控制器（左键即切，右键设参）
+// MARK: - 菜单栏状态项控制器（左键即切 + SF Symbols 动画，右键设参）
 // ============================================================================
 
 @MainActor
 final class StatusBarController: NSObject {
     private let viewModel: NemuViewModel
     private let statusItem: NSStatusItem
+    private let symbolImageView = PassThroughSymbolImageView()
+    private var lastSymbolName: String?
     private lazy var popover: NSPopover = makePopover()
 
     init(viewModel: NemuViewModel) {
@@ -27,7 +30,7 @@ final class StatusBarController: NSObject {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 状态栏按钮装配与左右键分发
+    // MARK: 状态栏按钮与透传 SF Symbol 视图装配
     // ------------------------------------------------------------------------
 
     private func configureStatusButton() {
@@ -35,7 +38,20 @@ final class StatusBarController: NSObject {
         button.target = self
         button.action = #selector(handleStatusItemClick(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        updateStatusIcon()
+
+        symbolImageView.imageScaling = .scaleProportionallyDown
+        symbolImageView.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+        symbolImageView.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(symbolImageView)
+
+        NSLayoutConstraint.activate([
+            symbolImageView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            symbolImageView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            symbolImageView.widthAnchor.constraint(equalToConstant: 20),
+            symbolImageView.heightAnchor.constraint(equalToConstant: 18),
+        ])
+
+        updateStatusIcon(animated: false)
     }
 
     @objc private func handleStatusItemClick(_ sender: NSStatusBarButton) {
@@ -53,41 +69,55 @@ final class StatusBarController: NSObject {
             return
         }
 
-        // 左键：有权限时直接切换；未授权或异常时自动展开弹窗引导
-        viewModel.refresh()
+        // 左键：有权限时零延迟直接切换；未授权或异常时自动展开弹窗引导
         if viewModel.state.canToggle {
             if popover.isShown {
                 popover.performClose(sender)
             }
             viewModel.toggleHoverMode()
         } else {
-            showPopover(relativeTo: sender)
+            viewModel.refresh()
+            if viewModel.state.canToggle {
+                viewModel.toggleHoverMode()
+            } else {
+                showPopover(relativeTo: sender)
+            }
         }
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 响应式同步菜单栏新月图标
+    // MARK: 响应式同步 SF Symbols（eye ↔ eye.slash 原生 Magic Replace 动画）
     // ------------------------------------------------------------------------
 
     private func observeViewModel() {
         withObservationTracking {
-            _ = viewModel.menuBarGlyph
+            _ = viewModel.menuBarSymbolName
             _ = viewModel.isMenuBarIconDimmed
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.updateStatusIcon()
+                self.updateStatusIcon(animated: true)
                 self.observeViewModel()
             }
         }
     }
 
-    private func updateStatusIcon() {
+    private func updateStatusIcon(animated: Bool) {
         guard let button = statusItem.button else { return }
-        button.image = PhosphorMenuBarImage.image(
-            for: viewModel.menuBarGlyph,
-            dimmed: viewModel.isMenuBarIconDimmed
-        )
+        let symbolName = viewModel.menuBarSymbolName
+        guard let symbolImage = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Nemu") else {
+            return
+        }
+        symbolImage.isTemplate = true
+
+        symbolImageView.alphaValue = viewModel.isMenuBarIconDimmed ? 0.45 : 1.0
+        if animated, lastSymbolName != nil, lastSymbolName != symbolName {
+            symbolImageView.setSymbolImage(symbolImage, contentTransition: .replace.magic(fallback: .replace))
+        } else {
+            symbolImageView.image = symbolImage
+        }
+        lastSymbolName = symbolName
+
         button.toolTip = viewModel.state.isHoverModeEnabled
             ? "Nemu：已开启（左键切换，右键设置）"
             : "Nemu：已关闭（左键切换，右键设置）"
@@ -120,5 +150,16 @@ final class StatusBarController: NSObject {
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+    }
+}
+
+// ============================================================================
+// MARK: - 透传点击事件的原生 NSImageView（不遮挡 NSStatusBarButton 交互）
+// ============================================================================
+
+@MainActor
+private final class PassThroughSymbolImageView: NSImageView {
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
     }
 }

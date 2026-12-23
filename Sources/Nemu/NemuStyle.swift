@@ -12,8 +12,8 @@ import SwiftUI
 // ============================================================================
 
 enum NemuStyle {
-    // 字体：仅保留 13pt / 12pt 两档，最小 12pt
-    static let brand = Font.system(size: 13, weight: .semibold)
+    // 字体：14pt 品牌标题 / 13pt 正文 / 12pt 辅助（3 档，最小 12pt）
+    static let brand = Font.system(size: 14, weight: .bold)
     static let body = Font.system(size: 13)
     static let bodyMedium = Font.system(size: 13, weight: .medium)
     static let small = Font.system(size: 12)
