@@ -1,12 +1,13 @@
 /**
- * [INPUT]: 依赖 AppKit、CUAPermissionKit（daftAI2026/cua-permission-kit）与 NemuCore 的 MenuBarHoverService。
- * [OUTPUT]: 对外提供 @MainActor 的 PermissionGuideCoordinator，驱动完全磁盘访问权限的交互式拖拽引导与授权自动检测。
- * [POS]: Nemu 的权限引导适配器；仅在向导处于 awaitingUser 时按秒轻检真实权限，完成后立即释放轮询，零后台常驻开销。
+ * [INPUT]: 依赖 AppKit、UniformTypeIdentifiers、CUAPermissionKit（daftAI2026/cua-permission-kit）、L10n 与 NemuCore 的 MenuBarHoverService。
+ * [OUTPUT]: 对外提供 @MainActor 的 PermissionGuideCoordinator，使用系统原生完全磁盘访问图标、CUA 标准状态机与中英双语文案驱动授权引导。
+ * [POS]: Nemu 的权限引导适配器；仅在引导处于 awaitingUser 时按 0.5s 轻检真实权限，完成后立即释放定时器，零后台常驻开销。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
 import CUAPermissionKit
 import NemuCore
+import UniformTypeIdentifiers
 
 // ============================================================================
 // MARK: - CUA Permission Kit 授权引导协调器
@@ -70,7 +71,7 @@ final class PermissionGuideCoordinator {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 事件流转与真实权限轮询（仅引导期间存活）
+    // MARK: 对齐 CUAPermissionDemo 的标准状态机流转（repairing -> awaitingUser -> granted / error）
     // ------------------------------------------------------------------------
 
     private func handle(_ event: PermissionEvent) {
@@ -83,6 +84,7 @@ final class PermissionGuideCoordinator {
     }
 
     private func openFullDiskAccessAndTrack() {
+        presenter?.update(.repairing)
         let opened = NSWorkspace.shared.open(Self.modernFullDiskAccessURL)
             || NSWorkspace.shared.open(Self.legacyFullDiskAccessURL)
         guard opened else {
@@ -99,7 +101,7 @@ final class PermissionGuideCoordinator {
         let service = self.service
         watchTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: .milliseconds(500))
                 guard !Task.isCancelled else { break }
 
                 let granted = await Task.detached(priority: .utility) {
@@ -121,60 +123,102 @@ final class PermissionGuideCoordinator {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 本地化配置（完全磁盘访问权限）
+    // MARK: 系统原生完全磁盘访问图标 + CUA 官方双语文案
     // ------------------------------------------------------------------------
+
+    private static func nativeFullDiskAccessIcon() -> NSImage? {
+        if let type = UTType("com.apple.graphic-icon.internal-drive") {
+            return NSWorkspace.shared.icon(for: type)
+        }
+        if let type = UTType("com.apple.graphic-icon.privacy") {
+            return NSWorkspace.shared.icon(for: type)
+        }
+        return NSImage(systemSymbolName: "internaldrive.fill", accessibilityDescription: nil)
+    }
 
     private func makeConfiguration() -> PermissionConfiguration {
         let appName = "Nemu"
-        let permissionName = "完全磁盘访问权限"
-        let completion = "然后开启开关".map(String.init).joined(separator: "\u{2060}")
-        let spans: [(String, String)] = [
-            ("将 ", "secondary"),
-            (appName, "primary"),
-            (" 拖到上方的“", "secondary"),
-            (permissionName, "primary"),
-            ("”列表中，\(completion)", "secondary"),
-        ]
+        let isChinese = L10n.isChinese
+        let permissionName = isChinese ? "完全磁盘访问权限" : "Full Disk Access"
+
+        // 严格遵循 cua-permission-kit 原生片段格式与官方措辞
+        let spans: [(String, String)]
+        if isChinese {
+            let completion = "然后开启对应权限".map(String.init).joined(separator: "\u{2060}")
+            spans = [
+                ("将 ", "secondary"),
+                (appName, "primary"),
+                (" 拖到上方的“", "secondary"),
+                (permissionName, "primary"),
+                ("”列表中，\(completion)", "secondary"),
+            ]
+        } else {
+            spans = [
+                ("Drag ", "secondary"),
+                (appName, "primary"),
+                (" to the list above to allow ", "secondary"),
+                (permissionName, "primary"),
+            ]
+        }
+
         let dragInstruction = spans.map(\.0).joined()
         let runs = spans.map { ["text": $0.0, "role": $0.1] }
         let runsJSON = (try? JSONSerialization.data(withJSONObject: runs))
             .flatMap { String(data: $0, encoding: .utf8) } ?? ""
 
-        let localizedCopy: [String: String] = [
-            "title": "允许访问权限",
-            "body": "为 \(appName) 开启完全磁盘访问权限以读写系统菜单栏配置。",
-            "permissionTitle": permissionName,
-            "permissionDescription": "读写受保护的系统菜单栏偏好容器。",
-            "repair": "前往授权",
-            "later": "稍后",
-            "back": "返回",
-            "granted": "已授权",
-            "addedTitle": "在系统设置中完成授权",
-            "addedBody": "将 \(appName) 添加到\(permissionName)列表并开启。",
-            "dragInstruction": dragInstruction,
-            "dragInstructionRuns": runsJSON,
-            "completeInSettings": "在系统设置中完成授权",
-            "checking": "正在检测权限…",
-            "repairing": "正在打开系统设置…",
-            "openSettings": "打开系统设置",
-            "errorTitle": "无法打开系统设置",
-            "errorBody": "请手动前往系统设置开启\(permissionName)后重试。",
-        ]
-
-        let symbolConfig = NSImage.SymbolConfiguration(pointSize: 20, weight: .regular)
-        let permissionIcon = NSImage(
-            systemSymbolName: "lock.shield.fill",
-            accessibilityDescription: permissionName
-        )?.withSymbolConfiguration(symbolConfig)
+        let localizedCopy: [String: String]
+        if isChinese {
+            localizedCopy = [
+                "title": "允许访问",
+                "body": "选择允许 \(appName) 使用的权限。",
+                "permissionTitle": permissionName,
+                "permissionDescription": "读写受保护的系统菜单栏配置。",
+                "repair": "允许",
+                "later": "跳过",
+                "back": "返回",
+                "granted": "已完成",
+                "addedTitle": "在系统设置中完成",
+                "addedBody": "将 \(appName) 添加到\(permissionName)列表中。",
+                "dragInstruction": dragInstruction,
+                "dragInstructionRuns": runsJSON,
+                "completeInSettings": "在系统设置中完成",
+                "checking": "正在检测…",
+                "repairing": "正在打开系统设置…",
+                "openSettings": "打开系统设置",
+                "errorTitle": "权限不可用",
+                "errorBody": "请在系统设置中检查权限后重试。",
+            ]
+        } else {
+            localizedCopy = [
+                "title": "Allow Access",
+                "body": "Choose which access to allow for \(appName).",
+                "permissionTitle": permissionName,
+                "permissionDescription": "Read and toggle the protected menu bar preference.",
+                "repair": "Allow",
+                "later": "Skip",
+                "back": "Back",
+                "granted": "Allowed",
+                "addedTitle": "Complete in System Settings",
+                "addedBody": "Add \(appName) to the \(permissionName) list.",
+                "dragInstruction": dragInstruction,
+                "dragInstructionRuns": runsJSON,
+                "completeInSettings": "Complete in System Settings",
+                "checking": "Checking…",
+                "repairing": "Opening Settings…",
+                "openSettings": "Open System Settings",
+                "errorTitle": "Permission Not Available",
+                "errorBody": "Check access in System Settings, then try again.",
+            ]
+        }
 
         return PermissionConfiguration(
             applicationURL: Bundle.main.bundleURL,
             applicationName: appName,
             applicationIcon: NSApp.applicationIconImage,
-            permissionIcon: permissionIcon,
+            permissionIcon: Self.nativeFullDiskAccessIcon(),
             localizedCopy: localizedCopy,
             permissions: [.deviceControl],
-            language: "zh-Hans"
+            language: L10n.languageCode
         )
     }
 }

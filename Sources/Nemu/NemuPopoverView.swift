@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 SwiftUI 与同模块的 NemuStyle、NemuViewModel、ShortcutRecorderButton，以及 NemuCore 的状态模型。
+ * [INPUT]: 依赖 SwiftUI 与同模块的 NemuStyle、NemuViewModel、ShortcutRecorderButton、L10n，以及 NemuCore 的状态模型。
  * [OUTPUT]: 对外提供 NemuPopoverView 纯 SwiftUI 右键设置弹窗界面。
- * [POS]: Nemu 的设置弹窗界面；采用 Hoopoe OKLCH 中性色表、14/13/12pt 三档字号、原生控件与 0.5pt 分隔线，无冗余图标与复制命令。
+ * [POS]: Nemu 的设置弹窗界面；采用 Hoopoe OKLCH 中性色表、13/12pt 两档字号、原生控件与 0.5pt 分隔线；正常态去除冗余标题与状态复述，首行直达核心开关。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import NemuCore
@@ -16,8 +16,6 @@ struct NemuPopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NemuStyle.Space.lg) {
-            headerSection
-            hairlineDivider
             primarySection
             if let notice = viewModel.notice {
                 Text(notice)
@@ -46,53 +44,7 @@ struct NemuPopoverView: View {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 顶部标识与状态
-    // ------------------------------------------------------------------------
-
-    private var headerSection: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("Nemu")
-                .font(NemuStyle.brand)
-                .foregroundStyle(NemuStyle.Colors.primaryText)
-
-            Spacer()
-
-            Text(statusLabel)
-                .font(NemuStyle.smallMedium)
-                .foregroundStyle(statusTextColor)
-        }
-    }
-
-    private var statusLabel: String {
-        switch viewModel.state {
-        case .enabled:
-            return "已开启"
-        case .defaultVisible:
-            return "已关闭"
-        case .permissionRequired:
-            return "需授权"
-        case .unsupportedOS:
-            return "不支持"
-        case .error:
-            return "异常"
-        }
-    }
-
-    private var statusTextColor: Color {
-        switch viewModel.state {
-        case .enabled:
-            return NemuStyle.Colors.primaryText
-        case .defaultVisible:
-            return NemuStyle.Colors.secondaryText
-        case .permissionRequired:
-            return NemuStyle.Colors.warning
-        case .unsupportedOS, .error:
-            return NemuStyle.Colors.error
-        }
-    }
-
-    // ------------------------------------------------------------------------
-    // MARK: 核心设置区（全原生控件）
+    // MARK: 核心设置区（首行直达开关，不复述应用名与开关状态）
     // ------------------------------------------------------------------------
 
     @ViewBuilder
@@ -112,7 +64,7 @@ struct NemuPopoverView: View {
     private var settingsListSection: some View {
         VStack(alignment: .leading, spacing: NemuStyle.Space.md) {
             HStack {
-                Text("悬停显示菜单栏")
+                Text(L10n.hoverMenuBarToggle)
                     .font(NemuStyle.bodyMedium)
                     .foregroundStyle(NemuStyle.Colors.primaryText)
                 Spacer()
@@ -129,7 +81,7 @@ struct NemuPopoverView: View {
 
             VStack(alignment: .leading, spacing: NemuStyle.Space.sm) {
                 HStack {
-                    Text("快捷键")
+                    Text(L10n.shortcutLabel)
                         .font(NemuStyle.body)
                         .foregroundStyle(NemuStyle.Colors.primaryText)
                     Spacer()
@@ -153,7 +105,7 @@ struct NemuPopoverView: View {
             }
 
             HStack {
-                Text("登录时启动")
+                Text(L10n.launchAtLoginLabel)
                     .font(NemuStyle.body)
                     .foregroundStyle(NemuStyle.Colors.primaryText)
                 Spacer()
@@ -172,11 +124,11 @@ struct NemuPopoverView: View {
     private var permissionSection: some View {
         VStack(alignment: .leading, spacing: NemuStyle.Space.lg) {
             VStack(alignment: .leading, spacing: NemuStyle.Space.xs) {
-                Text("需要完全磁盘访问权限")
+                Text(L10n.permissionTitle)
                     .font(NemuStyle.bodyMedium)
                     .foregroundStyle(NemuStyle.Colors.primaryText)
 
-                Text("授权后即可读写系统菜单栏配置。")
+                Text(L10n.permissionHint)
                     .font(NemuStyle.small)
                     .foregroundStyle(NemuStyle.Colors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -185,7 +137,7 @@ struct NemuPopoverView: View {
             Button {
                 viewModel.presentPermissionGuide()
             } label: {
-                Text("开始授权引导")
+                Text(L10n.startPermissionGuide)
                     .font(NemuStyle.smallMedium)
                     .frame(maxWidth: .infinity)
             }
@@ -193,7 +145,7 @@ struct NemuPopoverView: View {
             .controlSize(.regular)
 
             HStack {
-                Button("直接打开系统设置") {
+                Button(L10n.openSystemSettings) {
                     viewModel.openFullDiskAccessSettings()
                 }
                 .buttonStyle(.plain)
@@ -202,7 +154,7 @@ struct NemuPopoverView: View {
 
                 Spacer()
 
-                Button("重新检测") {
+                Button(L10n.recheckPermission) {
                     viewModel.refresh()
                 }
                 .buttonStyle(.plain)
@@ -214,10 +166,10 @@ struct NemuPopoverView: View {
 
     private func unsupportedSection(currentVersion: String) -> some View {
         VStack(alignment: .leading, spacing: NemuStyle.Space.xs) {
-            Text("需要 macOS 27 及以上版本")
+            Text(L10n.unsupportedTitle)
                 .font(NemuStyle.bodyMedium)
                 .foregroundStyle(NemuStyle.Colors.primaryText)
-            Text("当前版本为 macOS \(currentVersion)。")
+            Text(L10n.unsupportedDetail(currentVersion))
                 .font(NemuStyle.small)
                 .foregroundStyle(NemuStyle.Colors.secondaryText)
         }
@@ -225,14 +177,14 @@ struct NemuPopoverView: View {
 
     private func errorSection(message: String) -> some View {
         VStack(alignment: .leading, spacing: NemuStyle.Space.md) {
-            Text("无法读取菜单栏配置")
+            Text(L10n.readErrorTitle)
                 .font(NemuStyle.bodyMedium)
                 .foregroundStyle(NemuStyle.Colors.primaryText)
             Text(message)
                 .font(NemuStyle.small)
                 .foregroundStyle(NemuStyle.Colors.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("重试") {
+            Button(L10n.retry) {
                 viewModel.refresh()
             }
             .controlSize(.small)
@@ -240,13 +192,13 @@ struct NemuPopoverView: View {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 底部操作栏（无多余复制命令）
+    // MARK: 底部操作栏
     // ------------------------------------------------------------------------
 
     private var footerSection: some View {
         HStack {
             if viewModel.state.canToggle {
-                Button("重载菜单栏") {
+                Button(L10n.reloadMenuBar) {
                     viewModel.reloadMenuBarAgent()
                 }
                 .buttonStyle(.plain)
@@ -254,7 +206,7 @@ struct NemuPopoverView: View {
                 .foregroundStyle(NemuStyle.Colors.secondaryText)
                 .disabled(viewModel.isBusy)
             } else if !viewModel.isDefaultShortcut {
-                Button("恢复默认快捷键") {
+                Button(L10n.resetDefaultShortcut) {
                     viewModel.resetShortcutToDefault()
                 }
                 .buttonStyle(.plain)
@@ -264,7 +216,7 @@ struct NemuPopoverView: View {
 
             Spacer()
 
-            Button("退出") {
+            Button(L10n.quitApp) {
                 viewModel.quit()
             }
             .buttonStyle(.plain)

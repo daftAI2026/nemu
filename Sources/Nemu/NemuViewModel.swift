@@ -85,7 +85,7 @@ final class NemuViewModel {
             refresh()
             guard state.canToggle else {
                 if case .permissionRequired = state {
-                    notice = "请先授予 Nemu 完全磁盘访问权限后再使用快捷键"
+                    notice = L10n.permissionRequiredForShortcut
                 }
                 return
             }
@@ -121,9 +121,9 @@ final class NemuViewModel {
             let message: String?
             do {
                 try service.restartMenuBarAgent()
-                message = "已重载菜单栏"
+                message = L10n.reloadedNotice
             } catch {
-                message = "菜单栏重载失败：\(error.localizedDescription)"
+                message = L10n.reloadFailedNotice(error.localizedDescription)
             }
 
             await MainActor.run { [weak self] in
@@ -183,7 +183,7 @@ final class NemuViewModel {
         case .disabled, .active:
             shortcutWarning = nil
         case let .conflict(conflicted, _):
-            shortcutWarning = "\(conflicted.displayString) 已被其他功能占用，请更换"
+            shortcutWarning = L10n.shortcutConflictWarning(conflicted.displayString)
         }
     }
 
@@ -224,7 +224,7 @@ final class NemuViewModel {
             notice = nil
         } catch {
             launchAtLoginEnabled = (SMAppService.mainApp.status == .enabled)
-            notice = "登录项设置失败：\(error.localizedDescription)"
+            notice = L10n.launchAtLoginFailedNotice(error.localizedDescription)
         }
     }
 

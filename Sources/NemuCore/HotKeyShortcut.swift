@@ -48,13 +48,14 @@ public enum HotKeyValidationError: Error, LocalizedError, Equatable, Sendable {
     case systemReserved(String)
 
     public var errorDescription: String? {
+        let isChinese = Locale.preferredLanguages.first?.lowercased().hasPrefix("zh") ?? false
         switch self {
         case .missingPrimaryModifier:
-            return "至少需要包含 ⌘、⌥ 或 ⌃ 修饰键"
+            return isChinese ? "至少需要包含 ⌘、⌥ 或 ⌃ 修饰键" : "Include at least one of ⌘, ⌥, or ⌃"
         case .unsupportedKeyCode:
-            return "不支持该按键，请改用字母、数字或功能键"
+            return isChinese ? "不支持该按键，请改用字母、数字或功能键" : "Unsupported key. Use a letter, number, or function key."
         case let .systemReserved(reason):
-            return "与系统常用快捷键冲突（\(reason)），请换一个组合"
+            return isChinese ? "与系统快捷键冲突（\(reason)），请更换" : "Conflicts with a system shortcut (\(reason)). Choose another."
         }
     }
 }

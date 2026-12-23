@@ -123,9 +123,7 @@ final class StatusBarController: NSObject {
         }
         lastSymbolName = symbolName
 
-        button.toolTip = viewModel.state.isHoverModeEnabled
-            ? "Nemu：已开启（左键切换，右键设置）"
-            : "Nemu：已关闭（左键切换，右键设置）"
+        button.toolTip = L10n.statusBarTooltip(enabled: viewModel.state.isHoverModeEnabled)
     }
 
     // ------------------------------------------------------------------------

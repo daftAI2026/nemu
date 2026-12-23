@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemu — macOS 27 菜单栏悬停显示开关</title>
+  <meta name="description" content="为 macOS 27 隐藏偏好 MenuBarShowMenuItemsOnHover 打造的极简原生菜单栏开关。">
+  <link rel="icon" href="../assets/app-icon.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="../assets/app-icon.png" alt="Nemu">
+        <span>Nemu</span>
+      </a>
+      <nav class="nav">
+        <a href="../en/">English</a>
+        <a href="./" aria-current="page">简体中文</a>
+        <a href="https://github.com/daftAI2026/nemu">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <img class="hero-icon" src="../assets/app-icon.png" alt="Nemu 图标">
+        <div>
+          <h1>Nemu</h1>
+          <p>为 macOS 27「悬停显示菜单栏」打造的原生菜单栏开关。静息时隐去左侧应用菜单，指针移到屏幕顶部即现。</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/daftAI2026/nemu">查看源码</a>
+            <a class="btn" href="#install">安装与授权</a>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h2>交互与特性</h2>
+        <ul class="list">
+          <li><strong>左键直接切换</strong><span>点击菜单栏眼睛图标立即切换，触发原生 SF Symbols <code>eye</code> 与 <code>eye.half.closed</code> 过渡动画，不重启菜单栏、不闪烁。</span></li>
+          <li><strong>右键打开设置</strong><span>右键（或 <code>⌥</code> + 左键）展开原生设置面板，管理悬停开关、快捷键与登录启动。</span></li>
+          <li><strong>自定义全局快捷键</strong><span>默认低冲突组合 <code>⌃⌥⌘M</code>，基于 Carbon <code>RegisterEventHotKey</code>，无需辅助功能或输入监控权限，内置系统保留键防冲突检测。</span></li>
+          <li><strong>零后台消耗</strong><span>无定时器、无轮询、无 Dock 图标，仅在操作或热键触发时工作。</span></li>
+          <li><strong>交互式权限引导</strong><span>集成 <a href="https://github.com/daftAI2026/cua-permission-kit">cua-permission-kit</a>，自动定位系统设置「完全磁盘访问权限」并贴合展示可拖拽卡片。</span></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>工作原理与适用范围</h2>
+        <p class="muted">Apple 在 macOS 27 的 <code>MenuBarAgent</code> 中引入了与 iPadOS 一致的隐藏偏好。它仅隐藏左侧应用菜单（文件、编辑、显示等），右侧时钟、控制中心与状态图标保持常驻。</p>
+        <pre><code># 启用悬停显示
+defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
+
+# 恢复默认
+defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover</code></pre>
+      </section>
+
+      <section id="install">
+        <h2>构建、安装与权限</h2>
+        <p class="muted">需要 macOS 27 及以上版本与 Xcode / Swift 6。</p>
+        <pre><code>git clone https://github.com/daftAI2026/nemu.git
+cd nemu
+./scripts/package.sh --install
+open /Applications/Nemu.app</code></pre>
+        <ul class="list">
+          <li><strong>完全磁盘访问权限</strong><span><code>com.apple.MenuBar</code> 位于系统受保护容器内。首次启动会弹出引导卡片，将 Nemu 拖入系统设置列表并开启对应权限即可。</span></li>
+          <li><strong>未公证安装包说明</strong><span>本机源码构建无需额外命令。若从 Releases 下载未经过 Apple 公证的压缩包，首次打开前清除下载隔离属性即可：</span></li>
+        </ul>
+        <pre><code>xattr -dr com.apple.quarantine /Applications/Nemu.app</code></pre>
+      </section>
+    </main>
+
+    <footer>
+      <span>daftAI2026 / Nemu</span>
+      <span>MIT License</span>
+    </footer>
+  </div>
+</body>
+</html>

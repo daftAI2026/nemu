@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemu</title>
+  <meta http-equiv="refresh" content="0; url=./en/">
+  <script>
+    (function () {
+      var lang = (navigator.language || "").toLowerCase();
+      var target = lang.startsWith("zh") ? "./zh/" : "./en/";
+      window.location.replace(target);
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="./en/">English</a> / <a href="./zh/">简体中文</a></p>
+</body>
+</html>

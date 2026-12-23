@@ -90,7 +90,7 @@ final class NativeShortcutFieldView: NSView {
         textField.focusRingType = .default
         textField.alignment = .center
         textField.font = NSFont.systemFont(ofSize: 12, weight: .medium)
-        textField.placeholderString = "未设置"
+        textField.placeholderString = L10n.shortcutNotSet
         textField.translatesAutoresizingMaskIntoConstraints = false
 
         textField.onFocusChanged = { [weak self] focused in
@@ -108,13 +108,13 @@ final class NativeShortcutFieldView: NSView {
         clearButton.isBordered = false
         clearButton.image = NSImage(
             systemSymbolName: "xmark.circle.fill",
-            accessibilityDescription: "清除快捷键"
+            accessibilityDescription: L10n.shortcutClearHelp
         )
         clearButton.symbolConfiguration = .init(pointSize: 12, weight: .regular)
         clearButton.contentTintColor = .tertiaryLabelColor
         clearButton.target = self
         clearButton.action = #selector(handleClearClicked)
-        clearButton.toolTip = "清除快捷键"
+        clearButton.toolTip = L10n.shortcutClearHelp
         clearButton.translatesAutoresizingMaskIntoConstraints = false
 
         addSubview(textField)
@@ -139,14 +139,14 @@ final class NativeShortcutFieldView: NSView {
         if isRecording {
             paddedCell?.trailingClearInset = 0
             textField.stringValue = ""
-            textField.placeholderString = "请按快捷键"
+            textField.placeholderString = L10n.shortcutPressPrompt
             textField.textColor = .controlAccentColor
             clearButton.isHidden = true
             textField.needsDisplay = true
             return
         }
 
-        textField.placeholderString = "未设置"
+        textField.placeholderString = L10n.shortcutNotSet
         if let shortcut = currentShortcut {
             paddedCell?.trailingClearInset = 18
             textField.stringValue = shortcut.displayString

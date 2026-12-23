@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemu — Hover-to-Reveal Menu Bar Toggle for macOS 27</title>
+  <meta name="description" content="Minimal native menu bar toggle for macOS 27's hidden MenuBarShowMenuItemsOnHover preference.">
+  <link rel="icon" href="../assets/app-icon.png">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="../assets/app-icon.png" alt="Nemu">
+        <span>Nemu</span>
+      </a>
+      <nav class="nav">
+        <a href="./" aria-current="page">English</a>
+        <a href="../zh/">简体中文</a>
+        <a href="https://github.com/daftAI2026/nemu">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <img class="hero-icon" src="../assets/app-icon.png" alt="Nemu app icon">
+        <div>
+          <h1>Nemu</h1>
+          <p>A native macOS 27 menu bar utility for Apple's hidden hover-to-reveal menu bar preference. Keep left-side app menus out of sight until you hover the top edge.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/daftAI2026/nemu">View Source</a>
+            <a class="btn" href="#install">Install &amp; Permissions</a>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h2>Design &amp; Behavior</h2>
+        <ul class="list">
+          <li><strong>Click to toggle</strong><span>Left-click the menu bar icon to toggle immediately with native SF Symbols <code>eye</code> and <code>eye.half.closed</code> transitions—no <code>MenuBarAgent</code> restart flicker.</span></li>
+          <li><strong>Right-click settings</strong><span>Right-click (or <code>⌥</code>-click) to open native settings for the switch, shortcut field, and Launch at Login.</span></li>
+          <li><strong>Custom global hotkey</strong><span>Defaults to low-collision <code>⌃⌥⌘M</code> via Carbon <code>RegisterEventHotKey</code>—zero Accessibility or Input Monitoring permissions, with built-in system conflict guards.</span></li>
+          <li><strong>Zero idle overhead</strong><span>No background timers, no polling, no Dock icon. Works only when you interact or press your shortcut.</span></li>
+          <li><strong>Guided permission</strong><span>Integrates <a href="https://github.com/daftAI2026/cua-permission-kit">cua-permission-kit</a> to open Full Disk Access in System Settings with a draggable card docked underneath.</span></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>How It Works</h2>
+        <p class="muted">macOS 27 brings iPadOS-style hover menus to <code>MenuBarAgent</code>. This preference hides left-side application menus (File, Edit, View, …) while keeping the right-side Clock, Control Center, and status items visible.</p>
+        <pre><code># Enable hover-to-reveal menu items
+defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
+
+# Restore default
+defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover</code></pre>
+      </section>
+
+      <section id="install">
+        <h2>Build, Install &amp; Permissions</h2>
+        <p class="muted">Requires macOS 27+ and Xcode / Swift 6.</p>
+        <pre><code>git clone https://github.com/daftAI2026/nemu.git
+cd nemu
+./scripts/package.sh --install
+open /Applications/Nemu.app</code></pre>
+        <ul class="list">
+          <li><strong>Full Disk Access</strong><span><code>com.apple.MenuBar</code> lives inside a TCC-protected group container. On first launch, drag Nemu into the Full Disk Access list via the interactive guide and enable access.</span></li>
+          <li><strong>Unnotarized downloads</strong><span>Local source builds need no extra steps. If you download an unnotarized build from GitHub Releases, clear the quarantine flag once:</span></li>
+        </ul>
+        <pre><code>xattr -dr com.apple.quarantine /Applications/Nemu.app</code></pre>
+      </section>
+    </main>
+
+    <footer>
+      <span>daftAI2026 / Nemu</span>
+      <span>MIT License</span>
+    </footer>
+  </div>
+</body>
+</html>

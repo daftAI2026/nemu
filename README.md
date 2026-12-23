@@ -12,6 +12,8 @@
   <img src="https://img.shields.io/badge/Swift-6.0-F05138.svg?style=flat-square" alt="Swift 6.0">
 </p>
 
+**[Read the documentation site](https://daftai2026.github.io/nemu/en/)**
+
 ## What It Does
 
 *Nemu* (ねむ / 眠) lets your macOS 27 menu bar rest quietly out of sight and wake up gently on hover.

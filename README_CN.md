@@ -12,6 +12,8 @@
   <img src="https://img.shields.io/badge/Swift-6.0-F05138.svg?style=flat-square" alt="Swift 6.0">
 </p>
 
+**[访问在线说明页](https://daftai2026.github.io/nemu/zh/)**
+
 ## 背景与原理
 
 **Nemu**（ねむ / 眠）—— 静息时让菜单栏闭眼打盹，指针轻触屏幕顶部时悄然醒来。
