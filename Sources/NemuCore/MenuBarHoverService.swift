@@ -286,7 +286,9 @@ public struct MenuBarHoverService: Sendable {
 
     private static func isMissingKeyOrDomain(stderr: String) -> Bool {
         let lowered = stderr.lowercased()
-        return lowered.contains("does not exist") || lowered.contains("not found")
+        return lowered.contains("does not exist")
+            || lowered.contains("not found")
+            || lowered.contains("could not find key")
     }
 
     private static func isWritePermissionError(stderr: String) -> Bool {

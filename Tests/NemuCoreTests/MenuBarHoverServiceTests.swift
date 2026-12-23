@@ -102,22 +102,23 @@ struct MenuBarHoverServiceTests {
         ])
     }
 
-    @Test("有权限但键尚未设置时识别为 defaultVisible")
+    @Test("有权限但键尚未设置时识别为 defaultVisible（覆盖 macOS 27 与旧版 defaults 文案）")
     func readsUnsetKeyAsDefaultVisible() {
-        let runner = StubCommandRunner(responses: [
-            CommandResult(
-                exitCode: 1,
-                stdout: "",
-                stderr: "The domain/default pair of (com.apple.MenuBar, MenuBarShowMenuItemsOnHover) does not exist"
-            ),
-        ])
-        let service = MenuBarHoverService(
-            commandRunner: runner,
-            accessChecker: StubAccessChecker(status: .accessible),
-            osVersionProvider: { macOS27 }
-        )
-
-        #expect(service.readState() == .defaultVisible)
+        let messages = [
+            "Error: Could not find key 'MenuBarShowMenuItemsOnHover' in domain 'com.apple.MenuBar'.",
+            "The domain/default pair of (com.apple.MenuBar, MenuBarShowMenuItemsOnHover) does not exist",
+        ]
+        for stderr in messages {
+            let runner = StubCommandRunner(responses: [
+                CommandResult(exitCode: 1, stdout: "", stderr: stderr),
+            ])
+            let service = MenuBarHoverService(
+                commandRunner: runner,
+                accessChecker: StubAccessChecker(status: .accessible),
+                osVersionProvider: { macOS27 }
+            )
+            #expect(service.readState() == .defaultVisible)
+        }
     }
 
     @Test("开启悬停隐藏写入 -bool true 并回读验证")
