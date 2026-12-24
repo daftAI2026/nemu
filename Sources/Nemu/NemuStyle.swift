@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 AppKit 与 SwiftUI，复用 Hoopoe 已确认的 OKLCH 中性色表与几何节奏。
- * [OUTPUT]: 对外提供 NemuStyle 唯一视觉 token 入口（OKLCH 语义色板、13/12pt 字号、4/6/8/12/16/24pt 间距、0.5pt 线宽与 250ms ease-out 动效）。
+ * [OUTPUT]: 对外提供 NemuStyle 唯一视觉 token 入口（OKLCH 语义色板、13/12pt 字号、4/6/8/12/16/24pt 间距、0.5pt 线宽与共享 250ms 时长及 SwiftUI ease-out 动效）。
  * [POS]: Nemu 视图层的共享表现契约，只定义视觉 token，不持有业务状态。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -21,7 +21,8 @@ enum NemuStyle {
 
     // 线宽与动效
     static let hairlineWidth: CGFloat = 0.5
-    static let transition = Animation.easeOut(duration: 0.25)
+    static let transitionDuration: TimeInterval = 0.25
+    static let transition = Animation.easeOut(duration: transitionDuration)
 
     // 间距节奏
     enum Space {

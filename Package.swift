@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 /**
  * [INPUT]: 依赖 SwiftPM、macOS 15+/27+ 原生框架与 daftAI2026/cua-permission-kit 权限引导库（NemuCore 保持零第三方依赖）。
- * [OUTPUT]: 导出 Nemu 可执行文件与可独立测试的无头核心库 NemuCore。
+ * [OUTPUT]: 导出 Nemu 可执行文件与无头核心库 NemuCore。分开测试视图与核心。
  * [POS]: 项目唯一构建清单；图标资源由 Assets/AppIcon.icon 经 scripts/package.sh 编译打入 Nemu.app。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -35,6 +35,11 @@ let package = Package(
                 .linkedFramework("Carbon"),
                 .linkedFramework("ServiceManagement"),
             ]
+        ),
+        .testTarget(
+            name: "NemuTests",
+            dependencies: ["Nemu"],
+            exclude: ["CLAUDE.md"]
         ),
         .testTarget(
             name: "NemuCoreTests",

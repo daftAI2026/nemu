@@ -52,10 +52,6 @@ final class NemuViewModel {
     // MARK: 派生展示属性
     // ------------------------------------------------------------------------
 
-    var menuBarSymbolName: String {
-        state.isHoverModeEnabled ? "eye.half.closed" : "eye"
-    }
-
     var isMenuBarIconDimmed: Bool {
         if case .permissionRequired = state { return true }
         if case .unsupportedOS = state { return true }
