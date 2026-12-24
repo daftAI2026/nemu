@@ -1,7 +1,7 @@
 #!/bin/zsh
-# [INPUT]: 依赖 SwiftPM、xcrun actool、codesign、Assets/AppIcon.icon 与 Sources/Nemu/Resources/Info.plist。
-# [OUTPUT]: 生成已签名、含 macOS 27 Liquid Glass 图标（Assets.car + AppIcon.icns）的 dist/Nemu.app，可选安装到 /Applications。
-# [POS]: Nemu 唯一原生应用打包脚本；优先使用本机 Apple Development / Developer ID 签名，保障重编后 TCC 完全磁盘访问权限不失效。
+# [INPUT]: SwiftPM 读取锁定依赖。Info.plist 决定部署版本。actool 编译 AppIcon.icon。
+# [OUTPUT]: dist/Nemu.app 包含图标和许可。--install 将应用复制到 /Applications。
+# [POS]: 唯一打包入口。默认优先选开发者证书。SIGN_IDENTITY=- 指定临时签名。
 # [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 
 set -euo pipefail
@@ -32,7 +32,7 @@ done
 
 resolve_identity() {
   if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-    echo "$SIGN_IDENTITY"
+    print -r -- "$SIGN_IDENTITY"
     return
   fi
   local dev_id
@@ -47,7 +47,7 @@ resolve_identity() {
     echo "$apple_dev"
     return
   fi
-  echo "-"
+  print -r -- "-"
 }
 
 IDENTITY="$(resolve_identity)"
@@ -56,14 +56,16 @@ SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version)"
 MIN_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$INFO_PLIST")"
 
 echo "==> 构建 Release 二进制 (macOS $MIN_VERSION / SDK $SDK_VERSION)..."
-swift build -c release --sdk "$SDK_PATH" \
-  -Xlinker -platform_version -Xlinker macos -Xlinker "$MIN_VERSION" -Xlinker "$SDK_VERSION"
+swift build -c release --disable-automatic-resolution --sdk "$SDK_PATH" \
+  --triple "$(uname -m)-apple-macosx$MIN_VERSION"
 
 echo "==> 组装 $OUT_APP..."
 rm -rf "$OUT_APP"
 mkdir -p "$OUT_APP/Contents/MacOS" "$OUT_APP/Contents/Resources"
 cp "$ROOT_DIR/.build/release/$APP_NAME" "$OUT_APP/Contents/MacOS/$APP_NAME"
 cp "$INFO_PLIST" "$OUT_APP/Contents/Info.plist"
+cp LICENSE "$OUT_APP/Contents/Resources/LICENSE.txt"
+cp .build/checkouts/cua-permission-kit/LICENSE "$OUT_APP/Contents/Resources/CUAPermissionKit-LICENSE.txt"
 
 if [[ -d "$ICON_BUNDLE" ]]; then
   echo "==> 编译 Icon Composer 图标 (Assets/AppIcon.icon)..."
@@ -85,8 +87,8 @@ fi
 
 echo "==> 代码签名 (Identity: $IDENTITY)..."
 if [[ "$IDENTITY" == "-" ]]; then
-  echo "⚠️  未找到代码签名证书，回退为 ad-hoc 签名；重编后 TCC 完全磁盘访问权限可能需重新勾选。" >&2
-  codesign --force --deep --sign - "$OUT_APP"
+  echo "使用 ad-hoc 签名，未公证。更新后请检查完全磁盘访问权限。" >&2
+  codesign --force --options runtime --sign - "$OUT_APP"
 else
   codesign --force --deep --options runtime --timestamp=none --sign "$IDENTITY" "$OUT_APP"
 fi

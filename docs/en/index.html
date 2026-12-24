@@ -1,4 +1,10 @@
 <!doctype html>
+<!--
+  [INPUT]: 依赖 ../assets/ 的样式、图标与菜单演示。
+  [OUTPUT]: 展示交互、Cask 和 ZIP 安装步骤。说明未公证限制。
+  [POS]: 双语产品说明页的英文入口。根页面按语言分流。
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -29,19 +35,42 @@
           <h1>Nemu</h1>
           <p>A native macOS 27 menu bar utility for Apple's hidden hover-to-reveal menu bar preference. Keep left-side app menus out of sight until you hover the top edge.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/daftAI2026/nemu">View Source</a>
+            <a class="btn btn-primary" href="https://github.com/daftAI2026/nemu/releases/latest">Download Nemu</a>
             <a class="btn" href="#install">Install &amp; Permissions</a>
           </div>
         </div>
       </div>
 
+      <details>
+        <summary>Show the 8-second menu demo</summary>
+        <img src="../assets/nemu.gif" width="1280" height="330" style="width:100%;height:auto" alt="Click the eye to hide app menus, then hover to reveal them">
+      </details>
+
+      <section id="install">
+        <h2>Install and open Nemu</h2>
+        <p>Apple silicon and macOS 27 or later. The app is ad hoc signed and not notarized by Apple.</p>
+        <pre><code>brew install --cask daftai2026/tap/nemu</code></pre>
+        <p class="muted">If Homebrew asks for trust, review the cask before running <code>brew trust --cask daftai2026/tap/nemu</code> and retrying.</p>
+        <p>Manual install: download the ZIP and SHA256SUMS.txt from the <a href="https://github.com/daftAI2026/nemu/releases/latest">same release</a>. Verify in the download folder, unzip and move Nemu.app to Applications.</p>
+        <pre><code>shasum -a 256 -c SHA256SUMS.txt</code></pre>
+        <p>If the developer can’t be verified on first launch, choose System Settings → Privacy &amp; Security → Open Anyway for Nemu.</p>
+        <details>
+          <summary>Terminal alternative for verified, trusted downloads</summary>
+          <p class="muted">Only removes the download quarantine flag from Nemu. Stop if macOS reports damage or malware.</p>
+          <pre><code>xattr -d com.apple.quarantine /Applications/Nemu.app
+open /Applications/Nemu.app</code></pre>
+        </details>
+        <p>Only if you trust Nemu, enable it in Privacy &amp; Security → Full Disk Access to change the protected menu bar preference.</p>
+        <a href="https://github.com/daftAI2026/nemu/blob/main/README.md">Build from source and uninstall instructions</a>
+      </section>
+
       <section>
         <h2>Design &amp; Behavior</h2>
         <ul class="list">
-          <li><strong>Click to toggle</strong><span>Left-click the menu bar icon to toggle immediately with native SF Symbols <code>eye</code> and <code>eye.half.closed</code> transitions—no <code>MenuBarAgent</code> restart flicker.</span></li>
+          <li><strong>Click to toggle</strong><span>Click the eye to switch modes. A half-closed eye means menus appear on hover. An open eye means they stay visible. Reduce Motion skips the blink transition.</span></li>
           <li><strong>Right-click settings</strong><span>Right-click (or <code>⌥</code>-click) to open native settings for the switch, shortcut field, and Launch at Login.</span></li>
           <li><strong>Custom global hotkey</strong><span>Defaults to low-collision <code>⌃⌥⌘M</code> via Carbon <code>RegisterEventHotKey</code>—zero Accessibility or Input Monitoring permissions, with built-in system conflict guards.</span></li>
-          <li><strong>Zero idle overhead</strong><span>No background timers, no polling, no Dock icon. Works only when you interact or press your shortcut.</span></li>
+          <li><strong>Menu bar only</strong><span>No Dock icon or preference polling. Switch modes without restarting the menu bar.</span></li>
           <li><strong>Guided permission</strong><span>Integrates <a href="https://github.com/daftAI2026/cua-permission-kit">cua-permission-kit</a> to open Full Disk Access in System Settings with a draggable card docked underneath.</span></li>
         </ul>
       </section>
@@ -56,19 +85,6 @@ defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuIte
 defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover</code></pre>
       </section>
 
-      <section id="install">
-        <h2>Build, Install &amp; Permissions</h2>
-        <p class="muted">Requires macOS 27+ and Xcode / Swift 6.</p>
-        <pre><code>git clone https://github.com/daftAI2026/nemu.git
-cd nemu
-./scripts/package.sh --install
-open /Applications/Nemu.app</code></pre>
-        <ul class="list">
-          <li><strong>Full Disk Access</strong><span><code>com.apple.MenuBar</code> lives inside a TCC-protected group container. On first launch, drag Nemu into the Full Disk Access list via the interactive guide and enable access.</span></li>
-          <li><strong>Unnotarized downloads</strong><span>Local source builds need no extra steps. If you download an unnotarized build from GitHub Releases, clear the quarantine flag once:</span></li>
-        </ul>
-        <pre><code>xattr -dr com.apple.quarantine /Applications/Nemu.app</code></pre>
-      </section>
     </main>
 
     <footer>

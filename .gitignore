@@ -4,3 +4,6 @@ dist/
 .DS_Store
 *.xcuserstate
 xcuserdata/
+
+# 本地录像不进入公开源码；README 使用经检查的演示动图。
+/Assets/*.mp4

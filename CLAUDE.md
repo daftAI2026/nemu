@@ -3,17 +3,19 @@
 Swift 6.0 + SwiftUI + AppKit + Carbon.HIToolbox + ServiceManagement + CUAPermissionKit + Apple Icon Composer (.icon) + SF Symbols
 
 <directory>
+.github/ - 双语 Release 模板与 Pages 部署流程。
 Sources/NemuCore/ - 无头领域核心，负责探测受保护容器权限、读写 com.apple.MenuBar 偏好与快捷键模型校验 (3 文件)
-Sources/Nemu/ - SwiftUI 菜单栏应用、左键即切（SF Symbols Magic Replace 动画）右键设参控制器、CUA 权限引导适配、中英双语、Hoopoe 同源 OKLCH token 与原生快捷键框 (9 源码 + Info.plist)
-Tests/NemuCoreTests/ - 基于 Swift Testing 的纯单元测试，覆盖偏好服务与快捷键冲突/编码契约，零宿主机副作用 (2 文件)
-Assets/ - Apple Icon Composer 液态玻璃图标包 AppIcon.icon 与渲染预览 (AppIcon.icon/)
-docs/ - GitHub Pages 双语产品说明页（zh/、en/、Hoopoe OKLCH 静态样式）
-scripts/ - 原生 .app 打包、actool 图标编译与代码签名脚本 (1 脚本)
+Sources/Nemu/ - 菜单栏应用（10 个 Swift 文件 + Info.plist）。AppKit 接收点击。SwiftUI 展示 SF Symbols 眨眼过渡与双语设置。CUA 引导授权。
+Tests/NemuCoreTests/ - Swift Testing 验证偏好服务与快捷键契约（2 文件）。测试不写宿主机偏好。
+Tests/NemuTests/ - 菜单栏视图测试（1 文件）。验证系统符号、眨眼插值与点击透传。
+Assets/ - Apple Icon Composer 图标包、图标预览。MP4 仅留本地。
+docs/ - 双语产品说明页与 README 共用的菜单演示。
+scripts/ - 打包并签名原生应用。独立使用 SwiftUI 与 FFmpeg 生成演示片。
 </directory>
 
 <config>
-Package.swift - SwiftPM 6.0 构建清单，定义 NemuCore 库、Nemu 可执行文件与 NemuCoreTests 测试目标
+Package.swift - SwiftPM 6.0 清单。声明 NemuCore、Nemu 与各自的测试目标。
 Sources/Nemu/Resources/Info.plist - 应用元数据、LSUIElement=true 纯菜单栏声明与 macOS 27.0 最低版本
-.gitignore - 忽略 SwiftPM 构建产物、dist/ 打包目录与 Xcode 用户状态
+.gitignore - 排除本地录像、SwiftPM 构建产物、dist/ 打包目录与 Xcode 用户状态
 LICENSE - MIT 开源协议
 </config>

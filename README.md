@@ -1,70 +1,80 @@
-<p align="right">English | <strong><a href="./README_CN.md">简体中文</a></strong></p>
-
 <div align="center">
-  <img src="Assets/AppIcon-preview.png" alt="Nemu App Icon" width="112" />
+  <img src="Assets/AppIcon-preview.png" alt="" width="96">
   <h1>Nemu</h1>
-  <p><em>Pure SwiftUI menu bar toggle for macOS 27's hidden "Show Menu Bar Items on Hover" setting.</em></p>
+  <p><strong>Hide your Mac’s app menus until you move the pointer to the top edge.</strong></p>
+  <p>English · <a href="README_CN.md">简体中文</a></p>
+  <p><a href="https://github.com/daftAI2026/nemu/releases/latest">Download</a> · <a href="https://daftai2026.github.io/nemu/en/">Guide</a> · <a href="LICENSE">MIT</a></p>
+  <img src="docs/assets/nemu.gif" alt="Click the eye to hide File, Edit and the other menus. Hover to reveal them. Click again to keep them visible." width="960">
 </div>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/platform-macOS%2027+-black.svg?style=flat-square" alt="macOS 27+">
-  <img src="https://img.shields.io/badge/Swift-6.0-F05138.svg?style=flat-square" alt="Swift 6.0">
-</p>
+Nemu hides **File, Edit, View** and the other app menus. The Apple menu, app name, clock and status icons stay visible. Click the eye again to bring the menus back.
 
-**[Read the documentation site](https://daftai2026.github.io/nemu/en/)**
+## Install
 
-## What It Does
+**Apple silicon · macOS 27 or later.** The prebuilt app is ad hoc signed, **not notarized by Apple**. Nemu needs **Full Disk Access** to change the protected menu bar preference. Only proceed if you trust the build.
 
-*Nemu* (ねむ / 眠) lets your macOS 27 menu bar rest quietly out of sight and wake up gently on hover.
-
-Apple brought iPadOS-style hover-to-reveal menu bar items to **macOS 27** (`MenuBarAgent` / `MenuBarCore`), controlled by a hidden preference in the protected `com.apple.MenuBar` container:
-
-```bash
-# Enable hover-to-reveal menu bar items
-defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
-
-# Restore default (always visible)
-defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
+```sh
+brew install --cask daftai2026/tap/nemu
 ```
 
-**Nemu** wraps this preference in a minimal, zero-dependency, pure SwiftUI `MenuBarExtra` app:
+If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb), then run `brew trust --cask daftai2026/tap/nemu` and retry.
 
-- **One-click menu bar toggle**: **Left-click** the menu bar icon to toggle hover-hide instantaneously with Apple's native **SF Symbols** `eye` ↔ `eye.half.closed` Magic Replace animation (zero `MenuBarAgent` restart flicker); **right-click** (or `⌥`-click) to open settings.
-- **Zero background overhead**: No polling, no timers, no Dock icon (`LSUIElement = true`). Reads state only when you interact or press your hotkey.
-- **Customizable global hotkey (zero extra permissions)**: Defaults to a low-collision 3-modifier chord (`⌃⌥⌘M`), customizable via a native macOS shortcut field with built-in clear button. Uses Carbon `RegisterEventHotKey` so it requires **no Accessibility or Input Monitoring permission**, burns **0% idle CPU**, blocks reserved system keys, and detects OS-level shortcut conflicts immediately.
-- **Interactive Full Disk Access onboarding**: Powered by [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit) — opens System Settings directly to Full Disk Access, docks a draggable **Nemu** card right beneath the Settings window, and detects authorization automatically.
-- **Instant live toggle**: Writes `MenuBarShowMenuItemsOnHover` directly without restarting `MenuBarAgent`, with a manual reload button in settings if ever needed.
-- **Native macOS 27 craft**: Apple **Icon Composer** (`.icon`) Liquid Glass half-closed eye app icon paired seamlessly with native **SF Symbols** `eye` ↔ `eye.half.closed` in the menu bar.
+Or download [Nemu-macOS-arm64.zip](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.zip) and `SHA256SUMS.txt` from the [same release](https://github.com/daftAI2026/nemu/releases/latest). Check the ZIP in the download folder with `shasum -a 256 -c SHA256SUMS.txt`. If it passes, unzip and move **Nemu.app** to **Applications**.
 
-> Note: Apple's `MenuBarShowMenuItemsOnHover` controls the **left-side application menu items** (File, Edit, View, …) just like iPadOS; right-side Control Center, Clock, and status items remain visible.
+### First launch
 
-## Permissions & Unsigned Builds
+1. Open Nemu. If macOS cannot verify the developer, follow [Apple’s instructions](https://support.apple.com/en-us/102445): **System Settings → Privacy & Security → Open Anyway** for Nemu.
+2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add Nemu, enable it and reopen it if prompted. Look for the eye in the menu bar, not the Dock.
 
-1. **Full Disk Access (Required on macOS 27)**:
-   `~/Library/Group Containers/com.apple.MenuBar` is a TCC-protected restricted group container (`com.apple.private.security.restricted-application-groups`). Grant **Nemu** access in **System Settings → Privacy & Security → Full Disk Access** so `cfprefsd` permits reading and toggling the preference.
-2. **Downloaded unnotarized builds (Gatekeeper)**:
-   If you build locally with `./scripts/package.sh --install`, no quarantine flag is set and no extra command is needed. If you download a prebuilt unnotarized `.app` from GitHub Releases and macOS reports it cannot be verified, clear the download quarantine attribute once:
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/Nemu.app
-   ```
+<details>
+<summary>Terminal alternative for a verified download</summary>
 
-## Build & Install
+Only if you trust the source and the checksum matches, this removes the download quarantine flag from Nemu. It does not notarize the app. Stop if macOS reports malware or damage.
 
-Requires **macOS 27+** and **Xcode / Swift 6+**.
+```sh
+xattr -d com.apple.quarantine /Applications/Nemu.app
+open /Applications/Nemu.app
+```
+</details>
 
-```bash
-# Run unit tests
+## Use
+
+| Action | Result |
+| --- | --- |
+| Click the eye or press `⌃⌥⌘M` | Half-closed: reveal on hover. Open: always show menus. |
+| Move to the top edge, then away | In hover mode, the menus appear and hide again. |
+| Right-click or Option-click the eye | Change the shortcut, enable Launch at Login or reload the menu bar. |
+
+The shortcut needs neither Accessibility nor Input Monitoring. Reduce Motion skips the 250 ms blink. Nemu doesn’t poll the preference or restart the menu bar on every toggle.
+
+**Before uninstalling**, switch to the open eye. The setting persists after Nemu quits. Quit, remove Full Disk Access, then run `brew uninstall --cask nemu` or move the app to the Trash.
+
+<details>
+<summary>How it works and how to restore the default</summary>
+
+Nemu changes an undocumented macOS preference. Future updates may change it. These equivalent commands require access to the protected container:
+
+```sh
+# Reveal on hover
+defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
+
+# Always show menus
+defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
+```
+</details>
+
+## Build from source
+
+Use Xcode with the macOS 27 SDK and Swift 6. Quit an existing copy first. The install step replaces `/Applications/Nemu.app`.
+
+```sh
+git clone https://github.com/daftAI2026/nemu.git
+cd nemu
 swift test
-
-# Build, compile Icon Composer assets, sign, and install to /Applications
 ./scripts/package.sh --install
 open /Applications/Nemu.app
 ```
 
-> `scripts/package.sh` automatically signs `Nemu.app` with your local `Developer ID Application` or `Apple Development` certificate when available so macOS preserves your Full Disk Access grant across rebuilds.
+The script prefers a local Developer ID Application or Apple Development certificate. After replacing the app, check Full Disk Access again if the eye is dimmed.
 
-## Credits
-
-- Permission onboarding UI powered by [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit).
-- App icon layered in Apple **Icon Composer** (`Assets/AppIcon.icon`), paired with Apple **SF Symbols**.
+Built with AppKit, SwiftUI and SF Symbols. Permission setup uses [CUAPermissionKit](https://github.com/daftAI2026/cua-permission-kit).

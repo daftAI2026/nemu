@@ -3,6 +3,7 @@
 > L2 | 父级: ../CLAUDE.md
 
 ## 成员清单
+- `assets/nemu.gif`: 8 秒菜单栏交互演示。双语 README 和说明页共用。只含模拟菜单与壁纸。
 - `index.html`: 语言自动路由入口，按浏览器语言跳转至 `zh/` 或 `en/`。
 - `zh/index.html`: 简体中文 GitHub Pages 产品说明页。
 - `en/index.html`: 英文 GitHub Pages 产品说明页。

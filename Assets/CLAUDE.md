@@ -3,7 +3,9 @@
 > L2 | 父级: ../CLAUDE.md
 
 ## 成员清单
-- `AppIcon.icon/`: Apple Icon Composer 液态玻璃双层图标文档，采用与菜单栏 `eye.half.closed` 一致的极简半合眼设计，由 `scripts/package.sh` 经 `xcrun actool` 编译为 `Assets.car` 与 `AppIcon.icns`。
-- `AppIcon-preview.png`: 由 Apple `ictool`（design-generation 27）导出的 1024×1024 图标预览图，供文档与仓库展示。
+- `AppIcon.icon/`: Apple Icon Composer 半合眼图标。打包脚本将其编译为 Assets.car 与 AppIcon.icns。菜单栏独立使用 SF Symbols。
+- `AppIcon-preview.png`: Apple ictool 导出的 1024×1024 图标预览。仓库与说明页使用此图。
+- `Demo.mp4`: 私有桌面录像。仅本地保留，禁止提交。
+- `Nemu-Sky.mp4`: 本地生成的蓝天演示片，不提交。由 `scripts/render-demo.sh` 离屏生成。规格为 1080p60，无音轨。
 
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

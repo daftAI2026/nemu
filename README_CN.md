@@ -1,71 +1,80 @@
-<p align="right"><a href="./README.md">English</a> | <strong>简体中文</strong></p>
-
 <div align="center">
-  <img src="Assets/AppIcon-preview.png" alt="Nemu 应用图标" width="112" />
+  <img src="Assets/AppIcon-preview.png" alt="" width="96">
   <h1>Nemu</h1>
-  <p><em>为 macOS 27 隐藏功能「悬停显示菜单栏图标」打造的纯 SwiftUI 极简菜单栏开关。</em></p>
+  <p><strong>平时收起 Mac 的应用菜单，指针移到屏幕顶部时再显示。</strong></p>
+  <p><a href="README.md">English</a> · 简体中文</p>
+  <p><a href="https://github.com/daftAI2026/nemu/releases/latest">下载</a> · <a href="https://daftai2026.github.io/nemu/zh/">使用指南</a> · <a href="LICENSE">MIT 许可</a></p>
+  <img src="docs/assets/nemu.gif" alt="点击眼睛收起左侧菜单，指针移到顶部时显示，再点一次恢复常显" width="960">
 </div>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/platform-macOS%2027+-black.svg?style=flat-square" alt="macOS 27+">
-  <img src="https://img.shields.io/badge/Swift-6.0-F05138.svg?style=flat-square" alt="Swift 6.0">
-</p>
+Nemu 只收起「文件」「编辑」「显示」等应用菜单。苹果菜单、应用名称、时钟和状态图标始终可见。再点一次眼睛，就能恢复常显。
 
-**[访问在线说明页](https://daftai2026.github.io/nemu/zh/)**
+## 安装
 
-## 背景与原理
+**需要 Apple 芯片和 macOS 27 或更高版本。** 安装包使用临时签名，**未经 Apple 公证**。Nemu 需要**完全磁盘访问权限**才能修改受保护的菜单栏偏好。请确认信任此版本后再安装。
 
-**Nemu**（ねむ / 眠）—— 静息时让菜单栏闭眼打盹，指针轻触屏幕顶部时悄然醒来。
-
-Apple 已在 **macOS 27** 的 `MenuBarAgent`（`MenuBarCore`）中内置了类似 iPadOS 的菜单栏悬停显示开关，对应受保护容器 `com.apple.MenuBar` 中的隐藏偏好键 `MenuBarShowMenuItemsOnHover`：
-
-```bash
-# 启用：默认隐藏菜单栏图标，指针悬停顶部时显示
-defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
-
-# 恢复默认：始终显示菜单栏图标
-defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
+```sh
+brew install --cask daftai2026/tap/nemu
 ```
 
-**Nemu** 用零第三方依赖的纯 SwiftUI `MenuBarExtra` 把它封装成一个轻量小工具：
+如果 Homebrew 要求确认信任，请先检查 [Cask](https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb)，再运行 `brew trust --cask daftai2026/tap/nemu` 并重试。
 
-- **左键零延迟即切、右键设参**：**左键点击**菜单栏图标立即切换开关，触发原生 **SF Symbols** `eye` ↔ `eye.half.closed`（睁眼 ↔ 微眯打盹）Magic Replace 动画（直接实时生效，不重启菜单栏不闪烁）；**右键点击**（或 `⌥`+左键）展开原生设置弹窗。
-- **零后台消耗**：无定时器、无轮询、无 Dock 图标（`LSUIElement = true`），仅在交互或触发热键时按需工作。
-- **原生快捷键输入框（零额外权限 + 防冲突）**：默认低冲突三修饰组合 **`⌃⌥⌘M`**，采用原生 AppKit 输入框与内置清除按钮自定义。底层走内核级 Carbon `RegisterEventHotKey`，**无需辅助功能/输入监控权限**、空闲 0% CPU，内置系统保留键拦截并在系统级占用时实时提示。
-- **交互式完全磁盘访问引导**：集成 [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit)，首次未授权时自动打开系统设置「完全磁盘访问权限」页并在下方贴合浮出可拖拽的 `Nemu` 卡片，拖入授权后自动识别并完成收起。
-- **丝滑实时生效**：直接写入 `MenuBarShowMenuItemsOnHover`，由系统 `MenuBarAgent` 实时响应，无需重启整个菜单栏；右键面板保留手动「重载菜单栏」兜底。
-- **原生视觉统一**：应用图标采用 Apple **Icon Composer**（`Assets/AppIcon.icon`）构建的 macOS 27 液态玻璃半合眼图标，与菜单栏原生 **SF Symbols** `eye` ↔ `eye.half.closed` 保持完全一致的视觉语言。
+也可以从[同一发布页](https://github.com/daftAI2026/nemu/releases/latest)下载 [Nemu-macOS-arm64.zip](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.zip) 和 `SHA256SUMS.txt`。在下载目录执行 `shasum -a 256 -c SHA256SUMS.txt`。校验通过后，解压并把 **Nemu.app** 拖入「应用程序」。
 
-> 说明：Apple 的 `MenuBarShowMenuItemsOnHover` 与 iPadOS 保持一致，控制的是**左侧应用菜单项**（文件、编辑、显示等）；右侧时钟、控制中心与状态图标保持常驻。
+### 首次打开
 
-## 权限与未公证安装说明
+1. 打开 Nemu。如果 macOS 提示无法验证开发者，请按 [Apple 的说明](https://support.apple.com/zh-cn/102445)，前往「系统设置 → 隐私与安全性」，找到 Nemu，点「仍要打开」。
+2. 按引导卡片进入「隐私与安全性 → 完全磁盘访问权限」。添加 Nemu 并打开开关。如果系统提示重新打开，请按提示操作。眼睛图标在菜单栏，不在程序坞。
 
-1. **完全磁盘访问权限（必需）**：
-   在 macOS 27 中，`~/Library/Group Containers/com.apple.MenuBar` 属于受系统保护的受限应用组容器。在 **系统设置 → 隐私与安全性 → 完全磁盘访问权限** 中勾选 `Nemu.app` 后，即可正常读写该系统偏好。
-2. **未公证版本与 Gatekeeper 隔离属性**：
-   - **本机通过 `./scripts/package.sh --install` 源码构建安装**：文件在本机生成、不带下载隔离标记，**无需**执行额外命令。
-   - **从 GitHub Releases 下载未公证（未 Apple 验签）压缩包分发给他人时**：首次打开若系统提示“无法验证开发者 / 已损坏”，只需执行一次清除下载隔离属性命令即可：
-     ```bash
-     xattr -dr com.apple.quarantine /Applications/Nemu.app
-     ```
+<details>
+<summary>已校验下载包？也可以用终端打开</summary>
 
-## 构建与安装
+仅在来源可信且校验值一致时使用。下面的命令只移除 Nemu 的下载隔离标记，不会让应用获得公证。若系统提示应用已损坏或含恶意软件，请停止安装。
 
-需要 **macOS 27+** 及 **Xcode / Swift 6+**。
+```sh
+xattr -d com.apple.quarantine /Applications/Nemu.app
+open /Applications/Nemu.app
+```
+</details>
 
-```bash
-# 运行核心单元测试
+## 使用
+
+| 操作 | 结果 |
+| --- | --- |
+| 点击眼睛或按 `⌃⌥⌘M` | 半合眼表示悬停显示，睁眼表示菜单常显。 |
+| 指针移到屏幕顶部，再移开 | 悬停模式下，菜单先出现，再收起。 |
+| 右键点击眼睛，或按住 ⌥ 点击 | 更改快捷键、设置登录时启动，或重载菜单栏。 |
+
+快捷键无需辅助功能或输入监控权限。开启「减弱动态效果」可跳过 250 毫秒的眨眼动画。Nemu 不轮询菜单栏偏好，正常切换时也不重启菜单栏。
+
+**卸载前先切回睁眼状态。** 退出 Nemu 后，系统会保留最后一次设置。退出并撤销完全磁盘访问权限，再执行 `brew uninstall --cask nemu`，或把手动安装的应用移到废纸篓。
+
+<details>
+<summary>工作原理与恢复默认设置</summary>
+
+Nemu 修改的是 macOS 未公开的偏好，系统更新后行为可能改变。以下等效命令需要访问受保护的容器：
+
+```sh
+# 悬停显示
+defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
+
+# 恢复常显
+defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
+```
+</details>
+
+## 从源码构建
+
+需要包含 macOS 27 SDK 的 Xcode 和 Swift 6。请先退出旧版。安装步骤会替换 `/Applications/Nemu.app`。
+
+```sh
+git clone https://github.com/daftAI2026/nemu.git
+cd nemu
 swift test
-
-# 编译发布版、使用 actool 编译 Icon Composer 图标、签名并安装到 /Applications
 ./scripts/package.sh --install
 open /Applications/Nemu.app
 ```
 
-> `scripts/package.sh` 会优先使用本机 `Developer ID Application` 或 `Apple Development` 证书签名，避免重编后 macOS 重置 TCC 完全磁盘访问授权。
+脚本优先使用本机的 Developer ID Application 或 Apple Development 证书。替换应用后，如果眼睛变暗，请重新检查完全磁盘访问权限。
 
-## 致谢
-
-- 授权引导组件来自 [daftAI2026/cua-permission-kit](https://github.com/daftAI2026/cua-permission-kit)。
-- 液态玻璃应用图标由 Apple **Icon Composer** 文档（`Assets/AppIcon.icon`）定义并编译，菜单栏图标采用 Apple **SF Symbols**。
+Nemu 使用 AppKit、SwiftUI 和 SF Symbols。授权引导来自 [CUAPermissionKit](https://github.com/daftAI2026/cua-permission-kit)。
