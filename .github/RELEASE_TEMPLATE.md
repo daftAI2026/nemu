@@ -4,7 +4,7 @@
   <p>Apple silicon · macOS 27+ · <strong>Not notarized / 未经 Apple 公证</strong></p>
 </div>
 
-[**Download / 下载安装包**](https://github.com/daftAI2026/nemu/releases/download/v{{VERSION}}/Nemu-macOS-arm64.zip) · [English guide](https://github.com/daftAI2026/nemu/blob/v{{VERSION}}/README.md) · [中文指南](https://github.com/daftAI2026/nemu/blob/v{{VERSION}}/README_CN.md)
+[**Download DMG · 推荐下载**](https://github.com/daftAI2026/nemu/releases/download/v{{VERSION}}/Nemu-macOS-arm64.dmg) · [ZIP](https://github.com/daftAI2026/nemu/releases/download/v{{VERSION}}/Nemu-macOS-arm64.zip) · [SHA256SUMS.txt](https://github.com/daftAI2026/nemu/releases/download/v{{VERSION}}/SHA256SUMS.txt) · [English guide](https://github.com/daftAI2026/nemu/blob/main/README.md) · [中文指南](https://github.com/daftAI2026/nemu/blob/main/README_CN.md)
 
 ### What’s new
 
@@ -16,19 +16,36 @@
 
 ### Install / 安装
 
+**DMG and ZIP contain the same app. Choose one.** Download SHA256SUMS.txt alongside it and run this check in your download folder. Confirm the selected file reports `OK`.
+
+**DMG 与 ZIP 内的应用完全相同，任选一种即可。** 同时下载 SHA256SUMS.txt，在下载目录执行校验，确认所选文件显示 `OK`。
+
+```sh
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
+```
+
+**DMG · Recommended / 推荐** — Open the disk image, drag Nemu to Applications, then eject the disk image. Launch Nemu from Applications. / 打开 DMG，将 Nemu 拖入右侧的「应用程序」，推出磁盘映像，再从「应用程序」启动 Nemu。
+
+<p align="center"><img src="https://raw.githubusercontent.com/daftAI2026/nemu/main/docs/assets/install.png" alt="Drag Nemu to Applications · 将 Nemu 拖入应用程序" width="540"></p>
+
+**ZIP** — Unzip and move Nemu.app to Applications. / 解压后将 Nemu.app 拖入「应用程序」。
+
+**Homebrew** — Install the latest version instead of downloading manually. / 也可以直接安装最新版，无需手动下载。
+
 ```sh
 brew install --cask daftai2026/tap/nemu
 ```
 
-If prompted, review the [cask](https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb) before trusting it. / 若提示信任，请先检查 Cask，再运行 `brew trust --cask daftai2026/tap/nemu` 并重试。
+If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb) first. / 如提示信任，请先检查 Cask，再运行 `brew trust --cask daftai2026/tap/nemu` 并重试。
 
-**Manual / 手动安装** — Download the ZIP and SHA256SUMS.txt into the same folder. Verify, unzip and move Nemu.app to Applications. / 将 ZIP 和校验文件下载到同一目录，在该目录执行校验。通过后解压，将 Nemu.app 拖入「应用程序」。
+<details>
+<summary>SHA-256 · 校验值</summary>
 
-```sh
-shasum -a 256 -c SHA256SUMS.txt
+```text
+{{CHECKSUMS}}
 ```
 
-SHA-256 · `{{SHA256}}`
+</details>
 
 ### First launch / 首次打开
 

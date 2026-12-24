@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  [INPUT]: 依赖 ../assets/ 的样式、图标与菜单演示。
-  [OUTPUT]: 展示交互、Cask 和 ZIP 安装步骤。说明未公证限制。
+  [INPUT]: 依赖 ../assets/ 的样式、图标、安装截图与菜单演示。
+  [OUTPUT]: 展示交互、DMG、Cask 和 ZIP 安装步骤。说明未公证限制。
   [POS]: 双语产品说明页的英文入口。根页面按语言分流。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
@@ -35,7 +35,7 @@
           <h1>Nemu</h1>
           <p>A native macOS 27 menu bar utility for Apple's hidden hover-to-reveal menu bar preference. Keep left-side app menus out of sight until you hover the top edge.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/daftAI2026/nemu/releases/latest">Download Nemu</a>
+            <a class="btn btn-primary" href="https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.dmg">Download DMG</a>
             <a class="btn" href="#install">Install &amp; Permissions</a>
           </div>
         </div>
@@ -49,10 +49,13 @@
       <section id="install">
         <h2>Install and open Nemu</h2>
         <p>Apple silicon and macOS 27 or later. The app is ad hoc signed and not notarized by Apple.</p>
+        <p>Choose the DMG or ZIP and download SHA256SUMS.txt from the <a href="https://github.com/daftAI2026/nemu/releases/latest">same release</a>. Verify in the download folder. Look for OK next to the file you chose.</p>
+        <pre><code>shasum -a 256 --ignore-missing -c SHA256SUMS.txt</code></pre>
+        <p>Open the DMG, drag Nemu to Applications, eject the disk image and open Nemu from Applications. For the ZIP, unzip first and move the app to Applications.</p>
+        <img src="../assets/install.png" width="600" height="360" style="max-width:100%;height:auto" alt="Drag Nemu on the left to Applications on the right">
+        <p><strong>Or install with Homebrew</strong></p>
         <pre><code>brew install --cask daftai2026/tap/nemu</code></pre>
         <p class="muted">If Homebrew asks for trust, review the cask before running <code>brew trust --cask daftai2026/tap/nemu</code> and retrying.</p>
-        <p>Manual install: download the ZIP and SHA256SUMS.txt from the <a href="https://github.com/daftAI2026/nemu/releases/latest">same release</a>. Verify in the download folder, unzip and move Nemu.app to Applications.</p>
-        <pre><code>shasum -a 256 -c SHA256SUMS.txt</code></pre>
         <p>If the developer can’t be verified on first launch, choose System Settings → Privacy &amp; Security → Open Anyway for Nemu.</p>
         <details>
           <summary>Terminal alternative for verified, trusted downloads</summary>

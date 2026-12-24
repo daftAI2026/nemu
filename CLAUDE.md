@@ -9,11 +9,12 @@ Sources/Nemu/ - 菜单栏应用（10 个 Swift 文件 + Info.plist）。AppKit �
 Tests/NemuCoreTests/ - Swift Testing 验证偏好服务与快捷键契约（2 文件）。测试不写宿主机偏好。
 Tests/NemuTests/ - 菜单栏视图测试（1 文件）。验证系统符号、眨眼插值与点击透传。
 Assets/ - Apple Icon Composer 图标包、图标预览。MP4 仅留本地。
-docs/ - 双语产品说明页与 README 共用的菜单演示。
-scripts/ - 打包并签名原生应用。独立使用 SwiftUI 与 FFmpeg 生成演示片。
+docs/ - 双语说明页、菜单演示与 DMG 安装截图。
+scripts/ - 打包并签名原生应用。由 ZIP 生成只读 DMG。独立使用 SwiftUI 与 FFmpeg 生成演示片。
 </directory>
 
 <config>
+README.md、README_CN.md - 双语入口。按相同层级说明安装、安全、配置与功能。
 Package.swift - SwiftPM 6.0 清单。声明 NemuCore、Nemu 与各自的测试目标。
 Sources/Nemu/Resources/Info.plist - 应用元数据、LSUIElement=true 纯菜单栏声明与 macOS 27.0 最低版本
 .gitignore - 排除本地录像、SwiftPM 构建产物、dist/ 打包目录与 Xcode 用户状态

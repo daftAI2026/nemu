@@ -3,6 +3,8 @@
 > L2 | 父级: ../CLAUDE.md
 
 ## 成员清单
+- `InstallerBackground.swift`: AppKit 渲染双语拖拽提示与箭头。输出 1200×720 的 Retina 背景。
+- `package-dmg.sh`: 用 dmgbuild 2.0.0 把已校验 ZIP 封装为只读 APFS 镜像。原样保留签名。Finder 窗口为 600×360 点。
 - `package.sh`: 按 Info.plist 的最低系统版本编译。锁定依赖并打包图标与许可。SIGN_IDENTITY=- 选择临时签名。--install 替换应用。
 - `NemuDemo.swift`: SwiftUI 离屏绘制蓝天与 Finder 菜单。复用 Blink 与系统指针，输出 BGRA 帧。
 - `render-demo.sh`: 独立编译场景。FFmpeg 编码 H.264。默认写入 `Assets/Nemu-Sky.mp4`。传入新路径以保留原片。
