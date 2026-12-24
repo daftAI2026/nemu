@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   [INPUT]: 依赖 ../assets/ 的样式、图标、安装截图与菜单演示。
-  [OUTPUT]: 展示交互、DMG、Cask 和 ZIP 安装步骤。说明未公证限制。
+  [OUTPUT]: 展示交互、双击安装、Cask 和 ZIP 安装步骤。说明未公证限制。
   [POS]: 双语产品说明页的英文入口。根页面按语言分流。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
@@ -51,19 +51,19 @@
         <p>Apple silicon and macOS 27 or later. The app is ad hoc signed and not notarized by Apple.</p>
         <p>Choose the DMG or ZIP and download SHA256SUMS.txt from the <a href="https://github.com/daftAI2026/nemu/releases/latest">same release</a>. Verify in the download folder. Look for OK next to the file you chose.</p>
         <pre><code>shasum -a 256 --ignore-missing -c SHA256SUMS.txt</code></pre>
-        <p>Open the DMG, drag Nemu to Applications, eject the disk image and open Nemu from Applications. For the ZIP, unzip first and move the app to Applications.</p>
-        <img src="../assets/install.png" width="600" height="360" style="max-width:100%;height:auto" alt="Drag Nemu on the left to Applications on the right">
+        <p>Open the DMG and double-click Nemu. The installer copies Nemu to Applications and opens it. It does not overwrite a different copy. Eject the disk image after launch. For the ZIP, unzip first and move the app to Applications.</p>
+        <img src="../assets/install.png" width="600" height="360" style="max-width:100%;height:auto" alt="Double-click Nemu to install">
         <p><strong>Or install with Homebrew</strong></p>
         <pre><code>brew install --cask daftai2026/tap/nemu</code></pre>
         <p class="muted">If Homebrew asks for trust, review the cask before running <code>brew trust --cask daftai2026/tap/nemu</code> and retrying.</p>
-        <p>If the developer can’t be verified on first launch, choose System Settings → Privacy &amp; Security → Open Anyway for Nemu.</p>
+        <p>If macOS cannot verify the installer or Nemu, choose System Settings → Privacy &amp; Security → Open Anyway for the blocked item.</p>
         <details>
           <summary>Terminal alternative for verified, trusted downloads</summary>
-          <p class="muted">Only removes the download quarantine flag from Nemu. Stop if macOS reports damage or malware.</p>
+          <p class="muted">Applies only to Nemu in Applications, not to the installer on the DMG. Stop if macOS reports damage or malware.</p>
           <pre><code>xattr -d com.apple.quarantine /Applications/Nemu.app
 open /Applications/Nemu.app</code></pre>
         </details>
-        <p>Only if you trust Nemu, enable it in Privacy &amp; Security → Full Disk Access to change the protected menu bar preference.</p>
+        <p>Only if you trust Nemu, enable the copy from Applications, not the installer, in Privacy &amp; Security → Full Disk Access to change the protected menu bar preference.</p>
         <a href="https://github.com/daftAI2026/nemu/blob/main/README.md">Build from source and uninstall instructions</a>
       </section>
 

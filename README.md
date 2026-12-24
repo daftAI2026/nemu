@@ -41,11 +41,11 @@ If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/home
 **Or download the DMG**
 
 1. Download [Nemu for Mac](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.dmg) and [verify it](#safety).
-2. Open the DMG and drag **Nemu** onto **Applications**.
-3. Eject the disk image. Open Nemu from Applications, not from the disk image.
+2. Open the DMG and **double-click the Nemu icon**. The installer copies Nemu to Applications and opens it.
+3. Once Nemu opens, eject the disk image. The installer reuses an identical copy and never overwrites a different one.
 
 <p align="center">
-  <img src="docs/assets/install.png" alt="Drag Nemu to Applications in Finder" width="540">
+  <img src="docs/assets/install.png" alt="Double-click the single Nemu icon to install" width="540">
 </p>
 
 **With an AI agent**
@@ -56,8 +56,8 @@ If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/home
 
 **First launch**
 
-1. Open Nemu. If macOS cannot verify the developer, follow [Apple’s instructions](https://support.apple.com/en-us/102445): go to **System Settings → Privacy & Security** and choose **Open Anyway** for Nemu.
-2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add Nemu and enable it. Reopen it if prompted.
+1. If macOS cannot verify the installer or Nemu, follow [Apple’s instructions](https://support.apple.com/en-us/102445): go to **System Settings → Privacy & Security** and choose **Open Anyway** for the blocked item.
+2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add **Nemu from Applications**, not the installer, and enable it. Reopen it if prompted.
 
 **Try it in Finder**
 
@@ -103,7 +103,7 @@ shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 <details>
 <summary><strong>Terminal alternative for a trusted, verified download</strong></summary>
 
-If the developer cannot be verified, this removes the download quarantine flag from the installed copy of Nemu alone. It does not notarize the app.
+This applies only to the installed app, not to the installer on the read-only DMG. For a blocked installer, use **Open Anyway** as described above. The command removes the download quarantine flag from the installed copy alone. It does not notarize the app.
 
 ```sh
 xattr -d com.apple.quarantine /Applications/Nemu.app
@@ -180,7 +180,7 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 
 ### Update or uninstall
 
-Quit Nemu before updating. For a manual installation, replace the copy in Applications with the new one. Homebrew users can run:
+Quit Nemu before updating. For a manual update, use the ZIP to replace the copy in Applications. The DMG installer leaves a different copy untouched. Homebrew users can run:
 
 ```sh
 brew update

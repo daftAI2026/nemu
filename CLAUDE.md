@@ -8,9 +8,9 @@ Sources/NemuCore/ - 无头领域核心，负责探测受保护容器权限、读
 Sources/Nemu/ - 菜单栏应用（10 个 Swift 文件 + Info.plist）。AppKit 接收点击。SwiftUI 展示 SF Symbols 眨眼过渡与双语设置。CUA 引导授权。
 Tests/NemuCoreTests/ - Swift Testing 验证偏好服务与快捷键契约（2 文件）。测试不写宿主机偏好。
 Tests/NemuTests/ - 菜单栏视图测试（1 文件）。验证系统符号、眨眼插值与点击透传。
-Assets/ - Apple Icon Composer 图标包、图标预览。MP4 仅留本地。
+Assets/ - Apple Icon Composer 图标包、图标预览与安装底图。MP4 仅留本地。
 docs/ - 双语说明页、菜单演示与 DMG 安装截图。
-scripts/ - 打包并签名原生应用。由 ZIP 生成只读 DMG。独立使用 SwiftUI 与 FFmpeg 生成演示片。
+scripts/ - 打包并签名原生应用。从 ZIP 构建单图标双击安装 DMG。安装器独立于主应用。独立使用 SwiftUI 与 FFmpeg 生成演示片。
 </directory>
 
 <config>

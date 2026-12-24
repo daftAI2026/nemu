@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   [INPUT]: 依赖 ../assets/ 的样式、图标、安装截图与菜单演示。
-  [OUTPUT]: 展示交互、DMG、Cask 和 ZIP 安装步骤。说明未公证限制。
+  [OUTPUT]: 展示交互、双击安装、Cask 和 ZIP 安装步骤。说明未公证限制。
   [POS]: 双语产品说明页的中文入口。根页面按语言分流。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
@@ -51,19 +51,19 @@
         <p>需要 Apple 芯片与 macOS 27 或更高版本。安装包使用临时签名，未经 Apple 公证。</p>
         <p>从<a href="https://github.com/daftAI2026/nemu/releases/latest">发布页</a>下载 DMG 或 ZIP 及 SHA256SUMS.txt。在下载目录校验，确认所选文件显示 OK。</p>
         <pre><code>shasum -a 256 --ignore-missing -c SHA256SUMS.txt</code></pre>
-        <p>打开 DMG，将 Nemu 拖到右侧的「应用程序」，推出磁盘映像，再从「应用程序」打开 Nemu。若选择 ZIP，先解压再拖入「应用程序」。</p>
-        <img src="../assets/install.png" width="600" height="360" style="max-width:100%;height:auto" alt="从左侧拖动 Nemu 到右侧的应用程序文件夹">
+        <p>打开 DMG，双击中间的 Nemu 图标。安装器会将 Nemu 安装到「应用程序」并启动，不会覆盖不同的副本。启动后即可推出磁盘映像。若选择 ZIP，先解压再拖入「应用程序」。</p>
+        <img src="../assets/install.png" width="600" height="360" style="max-width:100%;height:auto" alt="双击 Nemu 图标安装">
         <p><strong>也可以通过 Homebrew 安装</strong></p>
         <pre><code>brew install --cask daftai2026/tap/nemu</code></pre>
         <p class="muted">如果 Homebrew 要求确认信任，请检查 Cask 后执行 <code>brew trust --cask daftai2026/tap/nemu</code>，再重试。</p>
-        <p>如果首次打开时无法验证开发者，请到「系统设置 → 隐私与安全性」为 Nemu 选择「仍要打开」。</p>
+        <p>若系统无法验证安装器或 Nemu 的开发者，请到「系统设置 → 隐私与安全性」为被阻止的项目选择「仍要打开」。</p>
         <details>
           <summary>终端备选：仅适用于已校验的可信下载包</summary>
-          <p class="muted">仅移除 Nemu 的下载隔离标记。若提示损坏或恶意软件，请停止安装。</p>
+          <p class="muted">只适用于「应用程序」中的 Nemu，不适用于磁盘映像里的安装器。若提示损坏或恶意软件，请停止安装。</p>
           <pre><code>xattr -d com.apple.quarantine /Applications/Nemu.app
 open /Applications/Nemu.app</code></pre>
         </details>
-        <p>仅在信任应用时，按引导在「隐私与安全性 → 完全磁盘访问权限」中启用 Nemu，以便修改受保护的菜单栏偏好。</p>
+        <p>仅在信任应用时，按引导在「隐私与安全性 → 完全磁盘访问权限」中为「应用程序」里的 Nemu 授权，不要选择磁盘映像中的安装器。</p>
         <a href="https://github.com/daftAI2026/nemu/blob/main/README_CN.md">从源码构建与卸载说明</a>
       </section>
 

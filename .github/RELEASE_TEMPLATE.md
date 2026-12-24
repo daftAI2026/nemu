@@ -24,9 +24,11 @@
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 ```
 
-**DMG · Recommended / 推荐** — Open the disk image, drag Nemu to Applications, then eject the disk image. Launch Nemu from Applications. / 打开 DMG，将 Nemu 拖入右侧的「应用程序」，推出磁盘映像，再从「应用程序」启动 Nemu。
+**DMG · Recommended / 推荐** — Open the DMG and **double-click Nemu**. The installer copies the app to Applications and opens it. Eject the disk image after launch. / 打开 DMG，**双击中间的 Nemu 图标**，即可安装到「应用程序」并启动。启动后可推出磁盘映像。
 
-<p align="center"><img src="https://raw.githubusercontent.com/daftAI2026/nemu/main/docs/assets/install.png" alt="Drag Nemu to Applications · 将 Nemu 拖入应用程序" width="540"></p>
+An identical copy opens directly. A different copy is never overwritten. Use the ZIP for manual updates. / 若已安装相同副本，安装器直接打开它。不同副本不会被覆盖，请用 ZIP 手动更新。
+
+<p align="center"><img src="https://raw.githubusercontent.com/daftAI2026/nemu/main/docs/assets/install.png" alt="Double-click to install · 双击安装" width="540"></p>
 
 **ZIP** — Unzip and move Nemu.app to Applications. / 解压后将 Nemu.app 拖入「应用程序」。
 
@@ -49,11 +51,11 @@ If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/home
 
 ### First launch / 首次打开
 
-This build is ad hoc signed. If macOS cannot verify the developer, open Nemu once, then choose **System Settings → Privacy & Security → Open Anyway** for Nemu. Follow the guide to grant **Full Disk Access** for the protected menu bar preference.
+This build is ad hoc signed. If macOS cannot verify the installer or the app, choose **System Settings → Privacy & Security → Open Anyway** for the blocked item. Only grant **Full Disk Access** to Nemu in Applications, not the installer. This lets Nemu change the protected menu bar preference.
 
-本版使用临时签名。若 macOS 无法验证开发者，先尝试打开 Nemu，再到「系统设置 → 隐私与安全性」为 Nemu 选择「仍要打开」。按引导授予**完全磁盘访问权限**，用于修改受保护的菜单栏偏好。
+本版使用临时签名。若 macOS 无法验证安装器或应用的开发者，到「系统设置 → 隐私与安全性」为被阻止的项目选择「仍要打开」。只为「应用程序」里的 Nemu 授予**完全磁盘访问权限**，用于修改受保护的菜单栏偏好，不要给安装器授权。
 
-**Terminal alternative / 终端备选** — Only for a trusted, checksum-verified copy. This removes the download quarantine flag from Nemu alone. Do not proceed on a damage or malware alert. / 仅在信任来源且校验一致时使用。命令只移除 Nemu 的下载隔离标记。若系统提示损坏或恶意软件，请停止安装。
+**Terminal alternative / 终端备选** — Only for a trusted, checksum-verified copy. This removes the download quarantine flag from the installed app, not the DMG installer. Do not proceed on a damage or malware alert. / 仅在信任来源且校验一致时使用。命令只适用于已安装的 Nemu，不适用于磁盘映像里的安装器。若系统提示损坏或恶意软件，请停止安装。
 
 ```sh
 xattr -d com.apple.quarantine /Applications/Nemu.app
