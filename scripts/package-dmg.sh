@@ -1,7 +1,7 @@
 #!/bin/bash
-# [INPUT]: 已校验的 Nemu ZIP、安装器与背景 Swift 文件、dmgbuild 2.0.0。
-# [OUTPUT]: 在 ZIP 旁生成同名只读 DMG。卷内仅显示一个双击安装图标。
-# [POS]: 构建并签名外层安装器。内层应用保留 ZIP 的原始签名。
+# [INPUT]: 已校验的 Nemu ZIP、AppKit 背景脚本和构建工具 dmgbuild 2.0.0。
+# [OUTPUT]: ZIP 旁的同名只读 DMG。保留原应用签名，拒绝覆盖。
+# [POS]: 发布阶段只封装现有应用，不重新编译、签名或安装。
 # [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 set -euo pipefail
 
@@ -15,26 +15,13 @@ root="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -r "$work"' EXIT
 
-# -- 原包只读。安装器与主应用使用不同的标识。 --
-bundle="$work/Nemu.app/Contents"
-mkdir -p "$bundle"/{Helpers,MacOS,Resources}
-ditto -x -k "$1" "$bundle/Helpers"
-app="$bundle/Helpers/Nemu.app"
+ditto -x -k "$1" "$work"
+app="$work/Nemu.app"
 codesign --verify --deep --strict "$app"
-plist="$bundle/Info.plist"
-cp "$app/Contents/Info.plist" "$plist"
-[[ "$(plutil -extract CFBundleIdentifier raw "$plist")" == com.daftai.nemu ]]
-plutil -replace CFBundleIdentifier -string com.daftai.nemu.installer "$plist"
-plutil -replace CFBundleExecutable -string NemuInstaller "$plist"
-cp "$app/Contents/Resources/"{AppIcon.icns,Assets.car} "$bundle/Resources/"
-minimum="$(plutil -extract LSMinimumSystemVersion raw "$plist")"
-swiftc -swift-version 6 -target "arm64-apple-macosx$minimum" -O -parse-as-library \
-    "$root/NemuInstaller.swift" -o "$bundle/MacOS/NemuInstaller"
-codesign --force --options runtime --sign - "$work/Nemu.app"
-codesign --verify --deep --strict "$work/Nemu.app"
-
-# -- Finder 负责标签。背景不进入应用包。 --
+[[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == com.daftai.nemu ]]
 swift "$root/InstallerBackground.swift" "$work/background.png"
+
+# Finder 按点定位。背景和 Applications 链接仅存在于镜像中。
 (
     cd "$work"
     cat > layout.json <<'JSON'
@@ -47,7 +34,10 @@ swift "$root/InstallerBackground.swift" "$work/background.png"
   "window": {"position": {"x": 200, "y": 120}, "size": {"width": 600, "height": 360}},
   "icon-size": 100,
   "text-size": 12,
-  "contents": [{"x": 300, "y": 140, "type": "file", "path": "Nemu.app"}]
+  "contents": [
+    {"x": 150, "y": 140, "type": "file", "path": "Nemu.app"},
+    {"x": 450, "y": 140, "type": "link", "path": "/Applications"}
+  ]
 }
 JSON
     dmgbuild -s layout.json Nemu Nemu.dmg

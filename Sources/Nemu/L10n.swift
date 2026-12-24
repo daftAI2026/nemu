@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 Foundation 的 Locale.preferredLanguages。
- * [OUTPUT]: 对外提供 L10n 双语（中文 / English）本地化文案表，自动跟随系统语言并支持在系统设置中按应用覆写。
+ * [OUTPUT]: 双语菜单、授权修复确认与手动恢复提示。支持按应用指定语言。
  * [POS]: Nemu 视图层与权限引导层的统一文案来源，杜绝硬编码与中英文散落，零中点分隔符。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -81,6 +81,29 @@ enum L10n {
 
     static var recheckPermission: String {
         isChinese ? "重新检测" : "Check Again"
+    }
+
+    static var repairAccess: String {
+        isChinese ? "修复旧授权…" : "Repair Previous Access…"
+    }
+
+    static var repairTitle: String {
+        isChinese ? "重置 Nemu 的完全磁盘访问权限？" : "Reset Full Disk Access for Nemu?"
+    }
+
+    static var repairDetail: String {
+        isChinese
+            ? "仅在更新后开关已打开、仍提示无权限时使用。将移除 Nemu 的这项授权记录，需重新授权。其他应用不受影响。"
+            : "Use this only if access is on but Nemu still asks after an update. This removes only Nemu’s Full Disk Access decision. You’ll need to grant it again."
+    }
+
+    static var confirmReset: String { isChinese ? "重置并重新授权" : "Reset and Set Up Again" }
+    static var cancel: String { isChinese ? "取消" : "Cancel" }
+
+    static var repairFailed: String {
+        isChinese
+            ? "未能重置。请在「完全磁盘访问权限」中移除旧的 Nemu，再添加「应用程序」中的 Nemu，并重新打开。"
+            : "Reset failed. In Full Disk Access, remove Nemu, add it again from Applications, then reopen it."
     }
 
     static var unsupportedTitle: String {

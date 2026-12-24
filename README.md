@@ -41,11 +41,11 @@ If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/home
 **Or download the DMG**
 
 1. Download [Nemu for Mac](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.dmg) and [verify it](#safety).
-2. Open the DMG and **double-click the Nemu icon**. The installer copies Nemu to Applications and opens it.
-3. Once Nemu opens, eject the disk image. The installer reuses an identical copy and never overwrites a different one.
+2. Open the DMG and **drag Nemu to Applications**. Wait for the copy to finish. Do not run the app from the disk image.
+3. Open Nemu from Applications. You can eject the disk image in Finder.
 
 <p align="center">
-  <img src="docs/assets/install.png" alt="Double-click the single Nemu icon to install" width="540">
+  <img src="docs/assets/install.png" alt="Drag Nemu to Applications" width="540">
 </p>
 
 **With an AI agent**
@@ -56,8 +56,8 @@ If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/home
 
 **First launch**
 
-1. If macOS cannot verify the installer or Nemu, follow [Apple’s instructions](https://support.apple.com/en-us/102445): go to **System Settings → Privacy & Security** and choose **Open Anyway** for the blocked item.
-2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add **Nemu from Applications**, not the installer, and enable it. Reopen it if prompted.
+1. If macOS cannot verify Nemu and you trust the download, follow [Apple’s instructions](https://support.apple.com/en-us/102445): go to **System Settings → Privacy & Security** and choose **Open Anyway** for Nemu.
+2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add **Nemu from Applications** and enable it. Reopen it if prompted.
 
 **Try it in Finder**
 
@@ -103,7 +103,7 @@ shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 <details>
 <summary><strong>Terminal alternative for a trusted, verified download</strong></summary>
 
-This applies only to the installed app, not to the installer on the read-only DMG. For a blocked installer, use **Open Anyway** as described above. The command removes the download quarantine flag from the installed copy alone. It does not notarize the app.
+First copy Nemu to Applications. The command removes the download quarantine flag from that copy alone. It does not notarize the app.
 
 ```sh
 xattr -d com.apple.quarantine /Applications/Nemu.app
@@ -157,7 +157,9 @@ The menu preference belongs to macOS. The eye and shortcut belong to Nemu. Quitt
 
 ### Check permissions
 
-If the eye is dimmed after an update, right-click it. If the panel says **Full Disk Access Required**, choose **Start Permission Guide**. After enabling access, click **Check Again** or reopen Nemu if prompted.
+If Full Disk Access is on but Nemu still asks after an update, right-click the eye and choose **Check Again**. If access is still denied, choose **Repair Previous Access…** and confirm. This resets only Nemu’s Full Disk Access record. It does not grant access. Follow the guide to add Nemu from Applications, enable it and reopen it if prompted.
+
+If the reset fails, quit Nemu. In Full Disk Access, select the old Nemu entry and click the minus button. Click the plus button to add `/Applications/Nemu.app` again. Do not delete the app.
 
 ### Reload the menu bar
 
@@ -180,7 +182,7 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 
 ### Update or uninstall
 
-Quit Nemu before updating. For a manual update, use the ZIP to replace the copy in Applications. The DMG installer leaves a different copy untouched. Homebrew users can run:
+Quit Nemu before updating. Drag Nemu from the DMG or extracted ZIP to Applications and confirm replacement. Homebrew users can run:
 
 ```sh
 brew update

@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 Foundation 与同模块 CommandRunner.swift 提供的 CommandRunning。
+ * [INPUT]: 依赖 Foundation 与 CommandRunning。tccutil 只用于用户确认的单项重置。
  * [OUTPUT]: 对外提供 MenuBarHoverPreference、ContainerAccessStatus、ContainerAccessChecking、MenuBarHoverState、MenuBarHoverService。
  * [POS]: NemuCore 的核心领域服务，负责探测受保护容器权限、读写 macOS 27 菜单栏悬停显示偏好并按需重载 MenuBarAgent。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -123,11 +123,14 @@ public enum MenuBarHoverState: Equatable, Sendable {
 /// 服务执行错误
 public enum MenuBarHoverServiceError: Error, LocalizedError, Equatable, Sendable {
     case restartFailed(String)
+    case resetFailed
 
     public var errorDescription: String? {
         switch self {
         case let .restartFailed(detail):
             return detail.isEmpty ? "无法重启 MenuBarAgent" : detail
+        case .resetFailed:
+            return "无法重置 Nemu 的完全磁盘访问记录"
         }
     }
 }
@@ -195,6 +198,22 @@ public struct MenuBarHoverService: Sendable {
         } catch {
             return .error(error.localizedDescription)
         }
+    }
+
+    // ------------------------------------------------------------------------
+    // MARK: 用户确认后，单独撤销 Nemu 的旧授权
+    // ------------------------------------------------------------------------
+
+    public func resetDeniedAccess() throws -> MenuBarHoverState {
+        let current = readState()
+        guard current == .permissionRequired else { return current }
+        let result = try commandRunner.run(
+            executablePath: "/usr/bin/tccutil",
+            arguments: ["reset", "SystemPolicyAllFiles", "com.daftai.nemu"]
+        )
+        guard result.succeeded else { throw MenuBarHoverServiceError.resetFailed }
+        // 重置不等于已授权。只采信容器和菜单偏好的实际读取结果。
+        return readState()
     }
 
     // ------------------------------------------------------------------------

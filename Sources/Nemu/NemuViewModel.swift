@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Foundation、AppKit、Observation、ServiceManagement、NemuCore 与 GlobalHotKeyCenter。
  * [OUTPUT]: 对外提供 @MainActor @Observable 的 NemuViewModel 状态协调器。
- * [POS]: Nemu 的视图模型层，按需探测与切换偏好、管理可自定义全局热键与登录启动，零后台轮询、零定时器常驻。
+ * [POS]: 协调按需读写、授权修复与快捷键。重置前取消旧引导，禁止并发重置。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
@@ -40,8 +40,9 @@ final class NemuViewModel {
         self.hotKeyCenter = GlobalHotKeyCenter { [weak self] in
             self?.handleGlobalHotKeyTriggered()
         }
-        self.permissionGuide = PermissionGuideCoordinator(service: service) { [weak self] in
-            self?.refresh()
+        self.permissionGuide = PermissionGuideCoordinator(service: service) { [weak self] verified in
+            self?.state = verified
+            self?.notice = nil
         }
 
         refresh()
@@ -71,7 +72,9 @@ final class NemuViewModel {
     // ------------------------------------------------------------------------
 
     func refresh() {
-        state = service.readState()
+        let verified = service.readState()
+        if state == .permissionRequired, verified.canToggle { notice = nil }
+        state = verified
         launchAtLoginEnabled = (SMAppService.mainApp.status == .enabled)
     }
 
@@ -225,7 +228,30 @@ final class NemuViewModel {
     }
 
     func presentPermissionGuide() {
-        permissionGuide?.present()
+        guard !isBusy else { return }
+        permissionGuide?.presentIfNeeded()
+    }
+
+    // MARK: - 仅用户确认后进入。失败时保留手动授权入口。
+
+    func repairAccess() {
+        guard !isBusy, state == .permissionRequired else { return }
+        isBusy = true
+        notice = nil
+        permissionGuide?.close()
+        let service = self.service
+        Task {
+            defer { isBusy = false }
+            do {
+                state = try await Task.detached(priority: .userInitiated) {
+                    try service.resetDeniedAccess()
+                }.value
+                if state == .permissionRequired { permissionGuide?.present() }
+            } catch {
+                refresh()
+                if state == .permissionRequired { notice = L10n.repairFailed }
+            }
+        }
     }
 
     func presentPermissionGuideOnLaunchIfNeeded() {

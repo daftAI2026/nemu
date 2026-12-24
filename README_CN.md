@@ -41,11 +41,11 @@ brew install --cask daftai2026/tap/nemu
 **或直接下载 DMG**
 
 1. 下载 [Nemu 安装映像](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.dmg)，按[安全机制](#安全机制)中的步骤校验。
-2. 打开 DMG，**双击中间的 Nemu 图标**。安装器会将 Nemu 安装到「应用程序」并启动。
-3. Nemu 启动后即可推出磁盘映像。若已有相同副本，安装器直接打开它；若副本不同，安装器不覆盖。
+2. 打开 DMG，**把 Nemu 拖到右侧的「应用程序」**。等复制完成，不要直接运行映像里的应用。
+3. 从「应用程序」打开 Nemu。磁盘映像可在访达中自行推出。
 
 <p align="center">
-  <img src="docs/assets/install.png" alt="双击磁盘映像中的 Nemu 图标安装" width="540">
+  <img src="docs/assets/install.png" alt="把 Nemu 拖入应用程序" width="540">
 </p>
 
 **用 AI 助手安装**
@@ -56,8 +56,8 @@ brew install --cask daftai2026/tap/nemu
 
 **首次打开**
 
-1. 若 macOS 无法验证安装器或 Nemu 的开发者，按 [Apple 的说明](https://support.apple.com/zh-cn/102445)前往「系统设置 → 隐私与安全性」，找到被阻止的项目，点「仍要打开」。
-2. 按引导卡片进入「隐私与安全性 → 完全磁盘访问权限」。选择「应用程序」里的 Nemu，不要选择磁盘映像中的安装器。打开开关，按系统提示重新打开。
+1. 若 macOS 无法验证 Nemu 的开发者，确认来源可信后，按 [Apple 的说明](https://support.apple.com/zh-cn/102445)前往「系统设置 → 隐私与安全性」，为 Nemu 选择「仍要打开」。
+2. 按引导进入「隐私与安全性 → 完全磁盘访问权限」，添加「应用程序」中的 Nemu 并打开开关。按系统提示重新打开。
 
 **在访达里试一下**
 
@@ -103,7 +103,7 @@ shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 <details>
 <summary><strong>终端备选：仅适用于已校验的可信下载包</strong></summary>
 
-以下命令只移除已安装应用的下载隔离标记，不会让应用获得公证。它不适用于只读 DMG 中的安装器。若系统阻止安装器，请按上文选择「仍要打开」。
+以下命令只移除「应用程序」中 Nemu 的下载隔离标记，不会让应用获得公证。先完成拖拽复制或解压安装。
 
 ```sh
 xattr -d com.apple.quarantine /Applications/Nemu.app
@@ -157,7 +157,9 @@ Nemu 跟随系统语言。要单独切换中英文，请在「系统设置 → �
 
 ### 重新检测权限
 
-更新后如果眼睛变暗，右键查看提示。若显示「需要完全磁盘访问权限」，点击「开始授权引导」。打开权限后点击「重新检测」，或按提示重新打开 Nemu。
+更新后若已开启完全磁盘访问权限，但仍提示未授权，先右键点击眼睛，选「重新检测」。若仍未生效，选「修复旧授权…」并确认。这只会重置 Nemu 的完全磁盘访问记录，不会自动授权。按引导重新添加「应用程序」中的 Nemu，打开开关，再按系统提示重新打开。
+
+若重置失败，退出 Nemu。在「完全磁盘访问权限」列表里选中旧 Nemu，点减号移除，再用加号添加 `/Applications/Nemu.app`。不要删除应用文件。
 
 ### 重载菜单栏
 
@@ -180,7 +182,7 @@ defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuIt
 
 ### 更新与卸载
 
-更新前先退出 Nemu。手动更新时，请解压新版 ZIP，替换「应用程序」中的旧版。DMG 安装器不会覆盖不同的副本。使用 Homebrew 的用户执行：
+更新前先退出 Nemu。手动更新时，将 DMG 中或 ZIP 解压后的 Nemu 拖进「应用程序」，确认替换旧版。使用 Homebrew 的用户执行：
 
 ```sh
 brew update

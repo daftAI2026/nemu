@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 Testing 框架与 NemuCore 的 MenuBarHoverService、CommandRunning、ContainerAccessChecking。
- * [OUTPUT]: 提供覆盖版本校验、TCC 权限区分、defaults 读写/删除、布尔解析与 MenuBarAgent 重载的纯单元测试。
+ * [OUTPUT]: 提供覆盖版本校验、TCC 权限区分与限域重置、defaults 读写/删除、布尔解析与 MenuBarAgent 重载的纯单元测试。
  * [POS]: NemuCoreTests 的核心行为契约验证集，不修改宿主机真实偏好。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -174,6 +174,57 @@ struct MenuBarHoverServiceTests {
         )
 
         #expect(service.setEnabled(true) == .permissionRequired)
+    }
+
+    // MARK: - 修复只撤销本应用的旧记录，不能把重置成功当成授权
+
+    @Test("仅重置 Nemu 的完全磁盘访问权限。重置后仍须等待用户授权")
+    func repairIsScopedAndDoesNotGrant() throws {
+        let runner = StubCommandRunner(responses: [.init(exitCode: 0, stdout: "", stderr: "")])
+        let service = MenuBarHoverService(
+            commandRunner: runner, accessChecker: StubAccessChecker(status: .permissionDenied),
+            osVersionProvider: { macOS27 }
+        )
+        #expect(try service.resetDeniedAccess() == .permissionRequired)
+        #expect(runner.calls == [
+            .init(executablePath: "/usr/bin/tccutil",
+                  arguments: ["reset", "SystemPolicyAllFiles", "com.daftai.nemu"]),
+        ])
+    }
+
+    @Test("确认期间已恢复访问时不重置，保留刚读到的菜单状态")
+    func repairPreservesNewGrant() throws {
+        let runner = StubCommandRunner(responses: [.init(exitCode: 0, stdout: "1", stderr: "")])
+        let service = MenuBarHoverService(
+            commandRunner: runner, accessChecker: StubAccessChecker(status: .accessible),
+            osVersionProvider: { macOS27 }
+        )
+        #expect(try service.resetDeniedAccess() == .enabled)
+        #expect(runner.calls.map(\.executablePath) == ["/usr/bin/defaults"])
+    }
+
+    @Test("缺少容器时不触发重置")
+    func repairSkipsMissingContainer() throws {
+        let runner = StubCommandRunner(responses: [])
+        let service = MenuBarHoverService(
+            commandRunner: runner, accessChecker: StubAccessChecker(status: .missing),
+            osVersionProvider: { macOS27 }
+        )
+        #expect(try service.resetDeniedAccess() == .unsupportedOS(currentVersion: "27.2.1"))
+        #expect(runner.calls.isEmpty)
+    }
+
+    @Test("重置命令失败后只报告失败，不尝试扩大作用域")
+    func repairDoesNotEscalate() {
+        let runner = StubCommandRunner(responses: [.init(exitCode: 1, stdout: "", stderr: "denied")])
+        let service = MenuBarHoverService(
+            commandRunner: runner, accessChecker: StubAccessChecker(status: .permissionDenied),
+            osVersionProvider: { macOS27 }
+        )
+        #expect(throws: MenuBarHoverServiceError.resetFailed) {
+            try service.resetDeniedAccess()
+        }
+        #expect(runner.calls.count == 1)
     }
 
     @Test("重载 MenuBarAgent 调用 killall MenuBarAgent")

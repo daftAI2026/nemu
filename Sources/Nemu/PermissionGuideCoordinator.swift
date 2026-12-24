@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 AppKit、UniformTypeIdentifiers、CUAPermissionKit（daftAI2026/cua-permission-kit）、L10n 与 NemuCore 的 MenuBarHoverService。
- * [OUTPUT]: 对外提供 @MainActor 的 PermissionGuideCoordinator，使用系统原生完全磁盘访问图标、CUA 标准状态机与中英双语文案驱动授权引导。
+ * [OUTPUT]: 协调 CUA 授权引导。把同一次成功回读的菜单状态交给视图模型。
  * [POS]: Nemu 的权限引导适配器；仅在引导处于 awaitingUser 时按 0.5s 轻检真实权限，完成后立即释放定时器，零后台常驻开销。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -23,25 +23,23 @@ final class PermissionGuideCoordinator {
     )!
 
     private let service: MenuBarHoverService
-    private let onAuthorized: @MainActor () -> Void
+    private let onAuthorized: @MainActor (MenuBarHoverState) -> Void
 
     private var presenter: PermissionPresenter?
     private var watchTask: Task<Void, Never>?
 
     init(
         service: MenuBarHoverService,
-        onAuthorized: @escaping @MainActor () -> Void
+        onAuthorized: @escaping @MainActor (MenuBarHoverState) -> Void
     ) {
         self.service = service
         self.onAuthorized = onAuthorized
     }
 
     func presentIfNeeded() {
-        guard !service.readState().canToggle else {
-            onAuthorized()
-            return
-        }
-        present()
+        let state = service.readState()
+        if state.canToggle { onAuthorized(state) }
+        else if state == .permissionRequired { present() }
     }
 
     func present() {
@@ -104,20 +102,16 @@ final class PermissionGuideCoordinator {
                 try? await Task.sleep(for: .milliseconds(500))
                 guard !Task.isCancelled else { break }
 
-                let granted = await Task.detached(priority: .utility) {
-                    service.readState().canToggle
+                let state = await Task.detached(priority: .utility) {
+                    service.readState()
                 }.value
 
-                guard !Task.isCancelled else { break }
-                if granted {
-                    await MainActor.run { [weak self] in
-                        guard let self else { return }
-                        self.watchTask = nil
-                        self.presenter?.update(.granted)
-                        self.onAuthorized()
-                    }
-                    break
-                }
+                guard !Task.isCancelled, let self else { break }
+                guard state.canToggle else { continue }
+                self.watchTask = nil
+                self.presenter?.update(.granted)
+                self.onAuthorized(state)
+                break
             }
         }
     }

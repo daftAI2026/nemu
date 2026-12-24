@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Assets/Installer.png 提供浅色底图。AppKit 提供系统字体。
- * [OUTPUT]: 输出 600 × 360 点的双击安装背景。仅写入命令行指定的 PNG。
+ * [OUTPUT]: 输出 600 × 360 点的拖拽安装背景。仅写入命令行指定的 PNG。
  * [POS]: package-dmg.sh 的背景渲染器。Finder 负责图标和标签。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -40,9 +40,20 @@ func instruction(_ text: String, top: CGFloat) {
                           y: size.height - top - line.size().height / 2))
 }
 
-instruction("双击安装", top: 47)
-instruction("Double-click to install", top: 253)
+instruction("将 Nemu 拖入「应用程序」", top: 47)
+instruction("Drag Nemu to Applications", top: 253)
 
+let arrow = NSBezierPath()
+arrow.lineWidth = 3
+arrow.lineCapStyle = .round
+arrow.lineJoinStyle = .round
+arrow.move(to: NSPoint(x: 278, y: 220))
+arrow.line(to: NSPoint(x: 322, y: 220))
+arrow.move(to: NSPoint(x: 311, y: 231))
+arrow.line(to: NSPoint(x: 322, y: 220))
+arrow.line(to: NSPoint(x: 311, y: 209))
+NSColor(srgbRed: 0.39, green: 0.43, blue: 0.52, alpha: 1).setStroke()
+arrow.stroke()
 NSGraphicsContext.restoreGraphicsState()
 
 let destination = URL(fileURLWithPath: CommandLine.arguments[1])
