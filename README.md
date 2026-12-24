@@ -1,71 +1,80 @@
+<p align="right"><b>macOS 27+</b> · Apple silicon · <a href="https://daftai2026.github.io/nemu/en/">Guide</a> · <a href="https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.dmg">Download DMG</a></p>
+
 <div align="center">
-  <img src="Assets/AppIcon-preview.png" alt="" width="96">
+  <img src="Assets/AppIcon-preview.png" alt="" width="88">
   <h1>Nemu</h1>
-  <p><strong>Hide your Mac’s app menus until you move the pointer to the top edge.</strong></p>
+  <p><b>Hide app menus until you hover at the top of your Mac’s screen. Keep the clock and status icons in sight.</b></p>
   <p>English · <a href="README_CN.md">简体中文</a></p>
-  <p><a href="https://github.com/daftAI2026/nemu/releases/latest">Download</a> · <a href="https://daftai2026.github.io/nemu/en/">Guide</a> · <a href="LICENSE">MIT</a></p>
-  <img src="docs/assets/nemu.gif" alt="Click the eye to hide File, Edit and the other menus. Hover to reveal them. Click again to keep them visible." width="960">
+  <a href="https://github.com/daftAI2026/nemu/stargazers"><img src="https://img.shields.io/github/stars/daftAI2026/nemu?style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/daftAI2026/nemu/releases/latest"><img src="https://img.shields.io/github/v/release/daftAI2026/nemu?label=version&amp;style=flat-square" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT"></a>
+  <a href="https://github.com/daftAI2026/nemu/commits/main"><img src="https://img.shields.io/github/commit-activity/m/daftAI2026/nemu?style=flat-square" alt="Commits"></a>
+  <a href="https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb"><img src="https://img.shields.io/badge/Homebrew-Cask-82501d?style=flat-square&amp;logo=homebrew" alt="Homebrew Cask"></a>
 </div>
 
-Nemu hides **File, Edit, View** and the other app menus. The Apple menu, app name, clock and status icons stay visible. Click the eye again to bring the menus back.
+<p align="center">
+  <img src="docs/assets/nemu.gif" alt="Click the eye to hide app menus. Hover to reveal them. Click again to keep them visible." width="1000">
+</p>
 
-## Install
+> 💡 Nemu hides **File, Edit, View** and the other app menus, not the entire menu bar. The Apple menu and active app name stay put.
 
-**Apple silicon · macOS 27 or later.** The prebuilt app is ad hoc signed, **not notarized by Apple**. Nemu needs **Full Disk Access** to change the protected menu bar preference. Only proceed if you trust the build.
+## Features
+
+- **One-click toggle**: Click the eye to switch between hover and always visible.
+- **Global shortcut**: Use `⌃⌥⌘M` from any app, or record your own combination.
+- **At a glance**: A half-closed eye means hover mode. An open eye means menus stay visible.
+- **Menu bar only**: No Dock icon, no polling and no menu bar restart on a normal toggle.
+- **Native controls**: Set Launch at Login, follow the permission guide and use Reduce Motion. English and Simplified Chinese are built in.
+
+## Quick Start
+
+Requires an **Apple silicon Mac running macOS 27 or later**. The app is **not notarized by Apple** and needs **Full Disk Access** to change the menu preference. Only install a build you trust. Choose one method below.
+
+**Install via Homebrew**
 
 ```sh
 brew install --cask daftai2026/tap/nemu
 ```
 
-If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb), then run `brew trust --cask daftai2026/tap/nemu` and retry.
+If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/homebrew-tap/blob/main/Casks/nemu.rb), run `brew trust --cask daftai2026/tap/nemu` and retry.
 
-Or download [Nemu-macOS-arm64.zip](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.zip) and `SHA256SUMS.txt` from the [same release](https://github.com/daftAI2026/nemu/releases/latest). Check the ZIP in the download folder with `shasum -a 256 -c SHA256SUMS.txt`. If it passes, unzip and move **Nemu.app** to **Applications**.
+**Or download the DMG**
 
-### First launch
+1. Download [Nemu for Mac](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.dmg) and [verify it](#safety).
+2. Open the DMG and drag **Nemu** onto **Applications**.
+3. Eject the disk image. Open Nemu from Applications, not from the disk image.
 
-1. Open Nemu. If macOS cannot verify the developer, follow [Apple’s instructions](https://support.apple.com/en-us/102445): **System Settings → Privacy & Security → Open Anyway** for Nemu.
-2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add Nemu, enable it and reopen it if prompted. Look for the eye in the menu bar, not the Dock.
+<p align="center">
+  <img src="docs/assets/install.png" alt="Drag Nemu to Applications in Finder" width="540">
+</p>
+
+**With an AI agent**
+
+> Check that my Mac meets the requirements in https://github.com/daftAI2026/nemu#quick-start. Show me the Homebrew cask before installing Nemu. Leave the first launch and all permission decisions to me.
+
+<a name="first-launch"></a>
+
+**First launch**
+
+1. Open Nemu. If macOS cannot verify the developer, follow [Apple’s instructions](https://support.apple.com/en-us/102445): go to **System Settings → Privacy & Security** and choose **Open Anyway** for Nemu.
+2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add Nemu and enable it. Reopen it if prompted.
+
+**Try it in Finder**
+
+Click the eye until it is half closed. Move the pointer away from the menu bar, then back to the top. Click again to restore the original view.
+
+```text
+Always visible     Finder   File   Edit   View   Go   Window   Help
+Hover · away       Finder
+Hover · at top     Finder   File   Edit   View   Go   Window   Help
+```
 
 <details>
-<summary>Terminal alternative for a verified download</summary>
+<summary><strong>Other install options: ZIP or source</strong></summary>
 
-Only if you trust the source and the checksum matches, this removes the download quarantine flag from Nemu. It does not notarize the app. Stop if macOS reports malware or damage.
+**ZIP** · [Download the archive](https://github.com/daftAI2026/nemu/releases/latest/download/Nemu-macOS-arm64.zip), verify it, unzip and move Nemu.app to Applications. It contains the same app as the DMG.
 
-```sh
-xattr -d com.apple.quarantine /Applications/Nemu.app
-open /Applications/Nemu.app
-```
-</details>
-
-## Use
-
-| Action | Result |
-| --- | --- |
-| Click the eye or press `⌃⌥⌘M` | Half-closed: reveal on hover. Open: always show menus. |
-| Move to the top edge, then away | In hover mode, the menus appear and hide again. |
-| Right-click or Option-click the eye | Change the shortcut, enable Launch at Login or reload the menu bar. |
-
-The shortcut needs neither Accessibility nor Input Monitoring. Reduce Motion skips the 250 ms blink. Nemu doesn’t poll the preference or restart the menu bar on every toggle.
-
-**Before uninstalling**, switch to the open eye. The setting persists after Nemu quits. Quit, remove Full Disk Access, then run `brew uninstall --cask nemu` or move the app to the Trash.
-
-<details>
-<summary>How it works and how to restore the default</summary>
-
-Nemu changes an undocumented macOS preference. Future updates may change it. These equivalent commands require access to the protected container:
-
-```sh
-# Reveal on hover
-defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
-
-# Always show menus
-defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
-```
-</details>
-
-## Build from source
-
-Use Xcode with the macOS 27 SDK and Swift 6. Quit an existing copy first. The install step replaces `/Applications/Nemu.app`.
+**Build from source** · Use Xcode with the macOS 27 SDK and Swift 6. Quit any running copy first. The install step replaces `/Applications/Nemu.app`.
 
 ```sh
 git clone https://github.com/daftAI2026/nemu.git
@@ -75,6 +84,140 @@ swift test
 open /Applications/Nemu.app
 ```
 
-The script prefers a local Developer ID Application or Apple Development certificate. After replacing the app, check Full Disk Access again if the eye is dimmed.
+The script prefers a local Developer ID Application or Apple Development certificate. Run it without `--install` to build only.
 
-Built with AppKit, SwiftUI and SF Symbols. Permission setup uses [CUAPermissionKit](https://github.com/daftAI2026/cua-permission-kit).
+</details>
+
+## Safety
+
+**Check a manual download** · Put the DMG or ZIP and `SHA256SUMS.txt` from the [same release](https://github.com/daftAI2026/nemu/releases/latest) in one folder. Run this command there. Look for `OK` next to the exact file you downloaded.
+
+```sh
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
+```
+
+- **Signing**: The build uses an ad hoc signature. A matching checksum confirms the file matches the release, not that Apple reviewed it. Stop if the checksum differs or macOS reports damage or malware.
+- **Permissions**: Nemu uses Full Disk Access to read and change a protected menu bar preference. This permission is broader than that one setting. The shortcut needs neither Accessibility nor Input Monitoring.
+- **Compatibility**: The preference is undocumented. A macOS update could change how it works.
+
+<details>
+<summary><strong>Terminal alternative for a trusted, verified download</strong></summary>
+
+If the developer cannot be verified, this removes the download quarantine flag from the installed copy of Nemu alone. It does not notarize the app.
+
+```sh
+xattr -d com.apple.quarantine /Applications/Nemu.app
+open /Applications/Nemu.app
+```
+
+</details>
+
+## Configuration
+
+Right-click the eye or hold Option while clicking. No configuration file is needed.
+
+| Setting | What it controls |
+| --- | --- |
+| Show Menu Bar on Hover | On: reveal app menus at the top edge. Off: keep them visible. |
+| Shortcut | Defaults to `⌃⌥⌘M`. Record another shortcut or click × to clear it. |
+| Launch at Login | Start Nemu when you sign in so the eye and shortcut are available. |
+
+Nemu follows your preferred language. To use a different language just for Nemu, add it under **System Settings → General → Language & Region → Applications**.
+
+## Features in Detail
+
+### Reveal on hover
+
+When the eye is half closed, move the pointer to the top edge to use a menu. Move away to hide it again. The active app’s name stays visible, so you always know which app has focus.
+
+### Keep menus visible
+
+Click the eye until it opens. The menus stay in place even when you move the pointer away. This is useful when sharing your screen or walking someone through a menu.
+
+### Blink animation
+
+The eye changes shape over 250 ms without changing width. Turn on **Reduce Motion** in macOS to switch instantly. Both modes work the same with or without the animation.
+
+### Record a global shortcut
+
+1. Click **Shortcut** and wait for **Press Shortcut**.
+2. Hold at least one of Control, Option or Command, then press a key. Press Escape to cancel.
+3. If you see a conflict, choose another combination. To restore the default, record `⌃⌥⌘M` again.
+
+<details>
+<summary><strong>Why won’t a shortcut register?</strong></summary>
+
+A single letter or Shift plus a letter is not enough. Nemu also rejects common system combinations such as `⌘Space`, `⌘Q` and `⇧⌘4`. Another app may already own a combination that otherwise looks valid.
+
+</details>
+
+### Launch at login
+
+The menu preference belongs to macOS. The eye and shortcut belong to Nemu. Quitting Nemu keeps the last menu setting but removes the eye and shortcut until the next launch.
+
+### Check permissions
+
+If the eye is dimmed after an update, right-click it. If the panel says **Full Disk Access Required**, choose **Start Permission Guide**. After enabling access, click **Check Again** or reopen Nemu if prompted.
+
+### Reload the menu bar
+
+If the eye changes but the menus don’t, move away from the top edge first. If the menus still look wrong, choose **Reload Menu Bar**. This restarts `MenuBarAgent` and may briefly interrupt the menu bar.
+
+<details>
+<summary><strong>Which macOS preference changes?</strong></summary>
+
+The switch writes or removes `MenuBarShowMenuItemsOnHover`. These equivalent commands require access to the protected container. They are not installation steps.
+
+```sh
+# Reveal on hover
+defaults -container com.apple.MenuBar write com.apple.MenuBar MenuBarShowMenuItemsOnHover -bool true
+
+# Always show menus
+defaults -container com.apple.MenuBar delete com.apple.MenuBar MenuBarShowMenuItemsOnHover
+```
+
+</details>
+
+### Update or uninstall
+
+Quit Nemu before updating. For a manual installation, replace the copy in Applications with the new one. Homebrew users can run:
+
+```sh
+brew update
+brew upgrade --cask nemu
+```
+
+**Before uninstalling**, switch to the open eye, disable Launch at Login and quit. Revoke Full Disk Access. Move a manually installed app to the Trash, or run:
+
+```sh
+brew uninstall --cask nemu
+```
+
+## Quick Launchers
+
+<details>
+<summary><strong>Spotlight, Terminal and the built-in shortcut</strong></summary>
+
+- **Spotlight**: Press `⌘Space`, type `Nemu` and press Return. Look for the eye in the menu bar, not the Dock.
+- **Terminal**: Start the installed app with `open -a Nemu`. This launches Nemu without toggling the menu setting.
+- **Already running?** Press `⌃⌥⌘M` or your custom shortcut to switch modes without opening a launcher.
+
+</details>
+
+## Community
+
+[Report a bug or request a feature](https://github.com/daftAI2026/nemu/issues/new). For menu issues, include the macOS and Nemu versions, installation method, active app, eye state and what happens when you move away from the top edge. Crop private details out of screenshots.
+
+Thanks to the [contributors](https://github.com/daftAI2026/nemu/graphs/contributors) and to [CUAPermissionKit](https://github.com/daftAI2026/cua-permission-kit) for the permission guide.
+
+<a href="https://github.com/daftAI2026/nemu/graphs/contributors"><img src="https://github.com/singkia.png?size=96" alt="singkia" width="48"></a>
+
+## Support
+
+- [Star Nemu](https://github.com/daftAI2026/nemu) or share the [installation guide](https://daftai2026.github.io/nemu/en/) with someone who prefers a quieter menu bar.
+- Test the [latest release](https://github.com/daftAI2026/nemu/releases/latest) after a macOS update and let us know if the hover behavior changes.
+- [Send a pull request](https://github.com/daftAI2026/nemu/pulls) with a focused fix, regression test or improvement to either language guide.
+
+## License
+
+Nemu is available under the [MIT License](LICENSE).
