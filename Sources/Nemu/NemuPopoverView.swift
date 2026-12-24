@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 SwiftUI 与同模块的 NemuStyle、NemuViewModel、ShortcutRecorderButton、L10n，以及 NemuCore 的状态模型。
- * [OUTPUT]: 展示菜单开关、快捷键与授权引导。仅访问被拒时提供二次确认的修复入口。
+ * [OUTPUT]: 展示菜单开关、快捷键与授权引导。仅提供授权引导与手动复查，不单列修复操作。
  * [POS]: Nemu 的设置弹窗界面；采用 Hoopoe OKLCH 中性色表、13/12pt 两档字号、原生控件与 0.5pt 分隔线；正常态去除冗余标题与状态复述，首行直达核心开关。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -13,7 +13,6 @@ import SwiftUI
 
 struct NemuPopoverView: View {
     @Bindable var viewModel: NemuViewModel
-    @State private var confirmingReset = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: NemuStyle.Space.lg) {
@@ -162,17 +161,6 @@ struct NemuPopoverView: View {
                 .font(NemuStyle.smallMedium)
                 .foregroundStyle(NemuStyle.Colors.accent)
             }
-
-            Button(L10n.repairAccess) { confirmingReset = true }
-                .buttonStyle(.plain)
-                .font(NemuStyle.small)
-                .foregroundStyle(NemuStyle.Colors.secondaryText)
-                .alert(L10n.repairTitle, isPresented: $confirmingReset) {
-                    Button(L10n.cancel, role: .cancel) {}
-                    Button(L10n.confirmReset, role: .destructive) { viewModel.repairAccess() }
-                } message: {
-                    Text(L10n.repairDetail)
-                }
         }
         .disabled(viewModel.isBusy)
     }

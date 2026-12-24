@@ -192,7 +192,7 @@ struct MenuBarHoverServiceTests {
         ])
     }
 
-    @Test("确认期间已恢复访问时不重置，保留刚读到的菜单状态")
+    @Test("点允许前已恢复访问时不重置，保留刚读到的菜单状态")
     func repairPreservesNewGrant() throws {
         let runner = StubCommandRunner(responses: [.init(exitCode: 0, stdout: "1", stderr: "")])
         let service = MenuBarHoverService(

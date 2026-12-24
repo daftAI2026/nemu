@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 Foundation 与 CommandRunning。tccutil 只用于用户确认的单项重置。
+ * [INPUT]: 依赖 Foundation 与 CommandRunning。tccutil 只用于授权卡允许后的单项重置。
  * [OUTPUT]: 对外提供 MenuBarHoverPreference、ContainerAccessStatus、ContainerAccessChecking、MenuBarHoverState、MenuBarHoverService。
  * [POS]: NemuCore 的核心领域服务，负责探测受保护容器权限、读写 macOS 27 菜单栏悬停显示偏好并按需重载 MenuBarAgent。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -46,6 +46,7 @@ public enum ContainerAccessStatus: Equatable, Sendable {
     case accessible
     case permissionDenied
     case missing
+    case unavailable(String)
 }
 
 public protocol ContainerAccessChecking: Sendable {
@@ -84,7 +85,7 @@ public struct FileManagerContainerAccessChecker: ContainerAccessChecking {
             {
                 return .permissionDenied
             }
-            return .permissionDenied
+            return .unavailable(error.localizedDescription)
         }
     }
 }
@@ -157,7 +158,7 @@ public struct MenuBarHoverService: Sendable {
     // MARK: 读取当前状态
     // ------------------------------------------------------------------------
 
-    public func readState() -> MenuBarHoverState {
+    private func accessProblem() -> MenuBarHoverState? {
         let version = osVersionProvider()
         if version.majorVersion < MenuBarHoverPreference.minimumMajorVersion {
             return .unsupportedOS(currentVersion: Self.formatVersion(version))
@@ -169,9 +170,15 @@ public struct MenuBarHoverService: Sendable {
             return .permissionRequired
         case .missing:
             return .unsupportedOS(currentVersion: Self.formatVersion(version))
+        case .unavailable(let message):
+            return .error(message)
         case .accessible:
-            break
+            return nil
         }
+    }
+
+    public func readState() -> MenuBarHoverState {
+        if let problem = accessProblem() { return problem }
 
         do {
             let result = try commandRunner.run(
@@ -201,7 +208,7 @@ public struct MenuBarHoverService: Sendable {
     }
 
     // ------------------------------------------------------------------------
-    // MARK: 用户确认后，单独撤销 Nemu 的旧授权
+    // MARK: 卡片允许后，单独撤销 Nemu 的旧授权
     // ------------------------------------------------------------------------
 
     public func resetDeniedAccess() throws -> MenuBarHoverState {
@@ -222,14 +229,7 @@ public struct MenuBarHoverService: Sendable {
 
     /// 设置悬停显示开关：开启写入 `-bool true`，关闭则按 Apple 推荐删除该键以恢复默认
     public func setEnabled(_ enabled: Bool) -> MenuBarHoverState {
-        let version = osVersionProvider()
-        if version.majorVersion < MenuBarHoverPreference.minimumMajorVersion {
-            return .unsupportedOS(currentVersion: Self.formatVersion(version))
-        }
-
-        if accessChecker.checkMenuBarContainerAccess() == .permissionDenied {
-            return .permissionRequired
-        }
+        if let problem = accessProblem() { return problem }
 
         do {
             let arguments: [String]

@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Foundation、AppKit、Observation、ServiceManagement、NemuCore 与 GlobalHotKeyCenter。
  * [OUTPUT]: 对外提供 @MainActor @Observable 的 NemuViewModel 状态协调器。
- * [POS]: 协调按需读写、授权修复与快捷键。重置前取消旧引导，禁止并发重置。
+ * [POS]: 协调偏好读写和快捷键。授权流程交给卡片，视图模型只接收回读结果。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
@@ -19,10 +19,6 @@ import ServiceManagement
 final class NemuViewModel {
     private static let shortcutStorageKey = "nemu.globalShortcut"
     private static let shortcutDisabledSentinel = "disabled"
-    private static let fullDiskAccessSettingsURL = URL(
-        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
-    )!
-
     private let service: MenuBarHoverService
     private var hotKeyCenter: GlobalHotKeyCenter?
     private var permissionGuide: PermissionGuideCoordinator?
@@ -232,28 +228,6 @@ final class NemuViewModel {
         permissionGuide?.presentIfNeeded()
     }
 
-    // MARK: - 仅用户确认后进入。失败时保留手动授权入口。
-
-    func repairAccess() {
-        guard !isBusy, state == .permissionRequired else { return }
-        isBusy = true
-        notice = nil
-        permissionGuide?.close()
-        let service = self.service
-        Task {
-            defer { isBusy = false }
-            do {
-                state = try await Task.detached(priority: .userInitiated) {
-                    try service.resetDeniedAccess()
-                }.value
-                if state == .permissionRequired { permissionGuide?.present() }
-            } catch {
-                refresh()
-                if state == .permissionRequired { notice = L10n.repairFailed }
-            }
-        }
-    }
-
     func presentPermissionGuideOnLaunchIfNeeded() {
         if case .permissionRequired = state {
             permissionGuide?.presentIfNeeded()
@@ -261,7 +235,7 @@ final class NemuViewModel {
     }
 
     func openFullDiskAccessSettings() {
-        NSWorkspace.shared.open(Self.fullDiskAccessSettingsURL)
+        _ = PermissionGuideCoordinator.openSystemSettings()
     }
 
     func revealAppInFinder() {

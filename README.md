@@ -57,7 +57,7 @@ If Homebrew asks for trust, review the [cask](https://github.com/daftAI2026/home
 **First launch**
 
 1. If macOS cannot verify Nemu and you trust the download, follow [Apple’s instructions](https://support.apple.com/en-us/102445): go to **System Settings → Privacy & Security** and choose **Open Anyway** for Nemu.
-2. Follow the setup card to **Privacy & Security → Full Disk Access**. Add **Nemu from Applications** and enable it. Reopen it if prompted.
+2. Click **Allow** on the Nemu access card. Follow the guide to **Privacy & Security → Full Disk Access**. Add Nemu from Applications, turn it on and reopen it if prompted.
 
 **Try it in Finder**
 
@@ -157,9 +157,11 @@ The menu preference belongs to macOS. The eye and shortcut belong to Nemu. Quitt
 
 ### Check permissions
 
-If Full Disk Access is on but Nemu still asks after an update, right-click the eye and choose **Check Again**. If access is still denied, choose **Repair Previous Access…** and confirm. This resets only Nemu’s Full Disk Access record. It does not grant access. Follow the guide to add Nemu from Applications, enable it and reopen it if prompted.
+After an update, macOS can retain a permission record tied to the previous build. If Full Disk Access looks enabled but Nemu still asks, click **Allow** on the access card. If you skipped it, click the menu bar eye to reopen the card.
 
-If the reset fails, quit Nemu. In Full Disk Access, select the old Nemu entry and click the minus button. Click the plus button to add `/Applications/Nemu.app` again. Do not delete the app.
+The first time you click **Allow** in each run, Nemu checks access again. Only if access is still denied does it try to reset its own Full Disk Access record before opening Settings. Retrying does not reset it again. Nemu cannot grant itself access and only reports success after reading the menu preference.
+
+If macOS refuses the reset, quit Nemu. In Full Disk Access, remove the old Nemu entry, add `/Applications/Nemu.app` again and turn it on.
 
 ### Reload the menu bar
 

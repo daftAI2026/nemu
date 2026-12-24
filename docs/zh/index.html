@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   [INPUT]: 依赖 ../assets/ 的样式、图标、安装截图与菜单演示。
-  [OUTPUT]: 展示拖拽、Cask 与 ZIP 安装。区分首次打开与旧授权修复。
+  [OUTPUT]: 展示拖拽、Cask 与 ZIP 安装。解释授权卡的自动修复与系统授权。
   [POS]: 双语产品说明页的中文入口。根页面按语言分流。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
@@ -63,7 +63,7 @@
           <pre><code>xattr -d com.apple.quarantine /Applications/Nemu.app
 open /Applications/Nemu.app</code></pre>
         </details>
-        <p>仅在信任应用时，按引导为「应用程序」里的 Nemu 开启完全磁盘访问权限。更新后若开关已打开但仍提示未授权，右键点击眼睛，选择「修复旧授权…」。确认后需重新授权。</p>
+        <p>在授权卡上点「允许」。Nemu 会先检查访问，若仍被拒绝，会尝试清理自己的完全磁盘访问记录。确认信任应用后，在系统设置中为「应用程序」里的 Nemu 打开开关。</p>
         <a href="https://github.com/daftAI2026/nemu/blob/main/README_CN.md">从源码构建与卸载说明</a>
       </section>
 

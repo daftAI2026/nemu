@@ -4,10 +4,10 @@ Swift 6.0 + SwiftUI + AppKit + Carbon.HIToolbox + ServiceManagement + CUAPermiss
 
 <directory>
 .github/ - 双语 Release 模板与 Pages 部署流程。
-Sources/NemuCore/ - 无头领域核心，负责探测容器权限、按确认重置单项授权、读写 com.apple.MenuBar 偏好与快捷键模型校验 (3 文件)
-Sources/Nemu/ - 菜单栏应用（10 个 Swift 文件 + Info.plist）。AppKit 接收点击。SwiftUI 展示 SF Symbols 眨眼过渡与双语设置。CUA 引导授权。
+Sources/NemuCore/ - 无头领域核心，负责探测容器权限、按授权卡事件重置单项记录、读写 com.apple.MenuBar 偏好与快捷键模型校验 (3 文件)
+Sources/Nemu/ - 菜单栏应用（10 个 Swift 文件 + Info.plist）。AppKit 接收点击。SwiftUI 展示 SF Symbols 眨眼过渡与双语设置。CUA 卡片在首次允许时衔接旧授权修复与回读。
 Tests/NemuCoreTests/ - Swift Testing 验证授权修复、偏好服务与快捷键契约（2 文件）。测试不写宿主机偏好。
-Tests/NemuTests/ - 菜单栏视图测试（1 文件）。验证系统符号、眨眼插值与点击透传。
+Tests/NemuTests/ - 菜单栏与授权卡测试（2 文件）。验证眨眼、点击透传与授权事件。
 Assets/ - Apple Icon Composer 图标包、图标预览与安装底图。MP4 仅留本地。
 docs/ - 双语说明页、菜单演示与 DMG 安装截图。
 scripts/ - 打包并签名原生应用。从 ZIP 构建拖拽安装 DMG。保留主应用签名。独立使用 SwiftUI 与 FFmpeg 生成演示片。

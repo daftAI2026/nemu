@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   [INPUT]: 依赖 ../assets/ 的样式、图标、安装截图与菜单演示。
-  [OUTPUT]: 展示拖拽、Cask 与 ZIP 安装。区分首次打开与旧授权修复。
+  [OUTPUT]: 展示拖拽、Cask 与 ZIP 安装。解释授权卡的自动修复与系统授权。
   [POS]: 双语产品说明页的英文入口。根页面按语言分流。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
@@ -63,7 +63,7 @@
           <pre><code>xattr -d com.apple.quarantine /Applications/Nemu.app
 open /Applications/Nemu.app</code></pre>
         </details>
-        <p>Only if you trust Nemu, grant Full Disk Access to the copy in Applications. If access is on but Nemu still asks after an update, right-click the eye and select Repair Previous Access… Confirm and grant access again.</p>
+        <p>Click Allow on the access card. Nemu checks access and, if still denied, tries to reset its own Full Disk Access record. If you trust Nemu, enable the copy from Applications in System Settings.</p>
         <a href="https://github.com/daftAI2026/nemu/blob/main/README.md">Build from source and uninstall instructions</a>
       </section>
 

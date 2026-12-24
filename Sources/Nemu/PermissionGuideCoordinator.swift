@@ -1,12 +1,13 @@
 /**
- * [INPUT]: 依赖 AppKit、UniformTypeIdentifiers、CUAPermissionKit（daftAI2026/cua-permission-kit）、L10n 与 NemuCore 的 MenuBarHoverService。
- * [OUTPUT]: 协调 CUA 授权引导。把同一次成功回读的菜单状态交给视图模型。
+ * [INPUT]: 依赖 OSLog、AppKit、UniformTypeIdentifiers、CUAPermissionKit（daftAI2026/cua-permission-kit）、L10n 与 NemuCore 的 MenuBarHoverService。
+ * [OUTPUT]: 首次允许时限域修复，再打开设置。仅向视图模型提交真实回读结果。
  * [POS]: Nemu 的权限引导适配器；仅在引导处于 awaitingUser 时按 0.5s 轻检真实权限，完成后立即释放定时器，零后台常驻开销。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import AppKit
 import CUAPermissionKit
 import NemuCore
+import OSLog
 import UniformTypeIdentifiers
 
 // ============================================================================
@@ -22,6 +23,10 @@ final class PermissionGuideCoordinator {
         string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
     )!
 
+    nonisolated private static let logger = Logger(subsystem: "com.daftai.nemu", category: "PermissionGuide")
+    private let openSettings: @MainActor () -> Bool
+    private var attemptedRepair = false
+    private(set) var preparation: Task<Void, Never>?
     private let service: MenuBarHoverService
     private let onAuthorized: @MainActor (MenuBarHoverState) -> Void
 
@@ -30,8 +35,10 @@ final class PermissionGuideCoordinator {
 
     init(
         service: MenuBarHoverService,
+        openSettings: @escaping @MainActor () -> Bool = PermissionGuideCoordinator.openSystemSettings,
         onAuthorized: @escaping @MainActor (MenuBarHoverState) -> Void
     ) {
+        self.openSettings = openSettings
         self.service = service
         self.onAuthorized = onAuthorized
     }
@@ -42,7 +49,7 @@ final class PermissionGuideCoordinator {
         else if state == .permissionRequired { present() }
     }
 
-    func present() {
+    private func present() {
         close()
 
         let configuration = makeConfiguration()
@@ -62,6 +69,8 @@ final class PermissionGuideCoordinator {
     }
 
     func close() {
+        preparation?.cancel()
+        preparation = nil
         watchTask?.cancel()
         watchTask = nil
         presenter?.close()
@@ -72,26 +81,60 @@ final class PermissionGuideCoordinator {
     // MARK: 对齐 CUAPermissionDemo 的标准状态机流转（repairing -> awaitingUser -> granted / error）
     // ------------------------------------------------------------------------
 
-    private func handle(_ event: PermissionEvent) {
+    func handle(_ event: PermissionEvent) {
         switch event {
         case .allow, .retry:
-            openFullDiskAccessAndTrack()
+            prepareAccess(for: event)
         case .later, .close:
             close()
         }
     }
 
-    private func openFullDiskAccessAndTrack() {
-        presenter?.update(.repairing)
-        let opened = NSWorkspace.shared.open(Self.modernFullDiskAccessURL)
-            || NSWorkspace.shared.open(Self.legacyFullDiskAccessURL)
-        guard opened else {
-            presenter?.update(.error)
-            return
-        }
+    static func openSystemSettings() -> Bool {
+        NSWorkspace.shared.open(modernFullDiskAccessURL) || NSWorkspace.shared.open(legacyFullDiskAccessURL)
+    }
 
-        presenter?.update(.awaitingUser)
-        startAuthorizationWatch()
+    // MARK: - 每次运行最多尝试一次。重试和等待期间不再撤销授权。
+
+    private func prepareAccess(for event: PermissionEvent) {
+        guard preparation == nil else { return }
+        watchTask?.cancel()
+        watchTask = nil
+        presenter?.update(.repairing)
+        let service = self.service
+        let shouldRepair = event == .allow && !attemptedRepair
+        preparation = Task { [weak self] in
+            guard !Task.isCancelled else { return }
+            if shouldRepair { self?.attemptedRepair = true }
+            let state = await Task.detached(priority: .userInitiated) {
+                guard shouldRepair else { return service.readState() }
+                do {
+                    let result = try service.resetDeniedAccess()
+                    Self.logger.notice("Allow: scoped access preparation completed")
+                    return result
+                } catch {
+                    Self.logger.error("Scoped reset failed; continuing with standard authorization")
+                    return service.readState()
+                }
+            }.value
+            guard !Task.isCancelled, let self else { return }
+            self.preparation = nil
+            if state.canToggle {
+                self.finishAuthorization(state)
+            } else if state == .permissionRequired, self.openSettings() {
+                self.presenter?.update(.awaitingUser)
+                Self.logger.notice("Waiting for Full Disk Access in Settings")
+                self.startAuthorizationWatch()
+            } else {
+                self.presenter?.update(.error)
+            }
+        }
+    }
+
+    private func finishAuthorization(_ state: MenuBarHoverState) {
+        Self.logger.notice("Menu preference read verified")
+        presenter?.update(.granted)
+        onAuthorized(state)
     }
 
     private func startAuthorizationWatch() {
@@ -109,8 +152,7 @@ final class PermissionGuideCoordinator {
                 guard !Task.isCancelled, let self else { break }
                 guard state.canToggle else { continue }
                 self.watchTask = nil
-                self.presenter?.update(.granted)
-                self.onAuthorized(state)
+                self.finishAuthorization(state)
                 break
             }
         }
@@ -166,7 +208,7 @@ final class PermissionGuideCoordinator {
                 "title": "允许访问",
                 "body": "选择允许 \(appName) 使用的权限。",
                 "permissionTitle": permissionName,
-                "permissionDescription": "读写受保护的系统菜单栏配置。",
+                "permissionDescription": "检查并修复旧授权，以读写菜单栏设置。",
                 "repair": "允许",
                 "later": "跳过",
                 "back": "返回",
@@ -177,7 +219,7 @@ final class PermissionGuideCoordinator {
                 "dragInstructionRuns": runsJSON,
                 "completeInSettings": "在系统设置中完成",
                 "checking": "正在检测…",
-                "repairing": "正在打开系统设置…",
+                "repairing": "正在检查旧授权…",
                 "openSettings": "打开系统设置",
                 "errorTitle": "权限不可用",
                 "errorBody": "请在系统设置中检查权限后重试。",
@@ -187,7 +229,7 @@ final class PermissionGuideCoordinator {
                 "title": "Allow Access",
                 "body": "Choose which access to allow for \(appName).",
                 "permissionTitle": permissionName,
-                "permissionDescription": "Read and toggle the protected menu bar preference.",
+                "permissionDescription": "Check previous access to the menu bar setting.",
                 "repair": "Allow",
                 "later": "Skip",
                 "back": "Back",
@@ -198,7 +240,7 @@ final class PermissionGuideCoordinator {
                 "dragInstructionRuns": runsJSON,
                 "completeInSettings": "Complete in System Settings",
                 "checking": "Checking…",
-                "repairing": "Opening Settings…",
+                "repairing": "Checking previous access…",
                 "openSettings": "Open System Settings",
                 "errorTitle": "Permission Not Available",
                 "errorBody": "Check access in System Settings, then try again.",
